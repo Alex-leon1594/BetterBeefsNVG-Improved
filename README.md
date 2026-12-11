@@ -15,7 +15,11 @@ Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBe
 - Lights what is in front of you when there is no light to amplify.
 - Fills in dark areas without blowing out bright ones, even at maximum brightness.
 
+<<<<<<< HEAD
 **Thermal vision** (`Shift + X`, Gen 3 only by default)
+=======
+**Thermal Vision** (`Shift + X`, Gen 3 only by default)
+>>>>>>> 78f81ba4be117460ea3dfc72477e2edd1e48b542
 - Highlights people, mutants and fire in every tube. It does not see through walls.
 - Outline, fill or both, in orange, white, red or a thermal camera palette.
 - Corpses cool down over time. Your own hands and weapon are not highlighted.
@@ -33,7 +37,7 @@ Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBe
 
 | Required | Why |
 |---|---|
-| Anomaly on **DirectX 11**, with *Modded Exes* compatible with Screen Space Shaders 23 | Heat map and shader parameters |
+| Anomaly on **DirectX 11**, with *Modded Exes* compatible with the last update of Screen Space Shaders| Heat map and shader parameters |
 | **Beef's NVG** (theRealBeef), enabled | This mod uses its `item_device.script`, its sound and several shaders |
 | **Screen Space Shaders 23** (Ascii1457) | The shaders in this mod depend on it |
 | **MCM** | Options and key bindings |
