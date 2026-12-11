@@ -19,7 +19,6 @@ Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBe
 **Thermal vision** (`Shift + X`, Gen 3 only by default)
 =======
 **Thermal Vision** (`Shift + X`, Gen 3 only by default)
->>>>>>> 78f81ba4be117460ea3dfc72477e2edd1e48b542
 - Highlights people, mutants and fire in every tube. It does not see through walls.
 - Outline, fill or both, in orange, white, red or a thermal camera palette.
 - Corpses cool down over time. Your own hands and weapon are not highlighted.
