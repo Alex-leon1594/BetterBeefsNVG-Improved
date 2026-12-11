@@ -2,7 +2,7 @@
 uniform float4 shader_param_8;
 uniform float4 shader_param_7;
 
-// FASE 4: mapa de calor del motor (lo escribe cada modelo vivo en el G-buffer)
+// engine heat map (written to the G-buffer by every living model)
 Texture2D s_heat;
 
 //      BEEF'S SHADER BASED NIGHT VISION EFFECT       //
@@ -64,15 +64,15 @@ Texture2D s_heat;
 #define gen_3_saturation_color float3(0.55, 0.75, 0.75)
 
 // INTERNAL CONSTANTS
-#define BNVG_IR_GAIN float(11.0)	// potencia del iluminador infrarrojo
-// Parte decimal de shader_param_7: 1er digito = ajuste original, digitos 2-3 = efectos de lente (0..99)
+#define BNVG_IR_GAIN float(11.0)	// infrared illuminator power
+// Decimal part of shader_param_7: 1st digit = original setting, digits 2-3 = lens effects (0..99)
 #define bnvg_digit1(v)  float(floor(round(frac(v) * 1000.0) / 100.0 + 0.001))
 #define bnvg_digit23(v) float(fmod(round(frac(v) * 1000.0), 100.0) / 99.0)
-// Parte decimal de shader_param_7.w, 4 digitos: near_blur (0..20) * 275 + iluminador IR (0..10) * 25 + fusion termica (0..24)
+// Decimal part of shader_param_7.w, 4 digits: near_blur (0..20) * 275 + IR illuminator (0..10) * 25 + thermal fusion (0..24)
 #define bnvg_w4 float(round(frac(shader_param_7.w) * 10000.0))
 #define bnvg_near_blur   float(floor(bnvg_w4 / 275.0 + 0.0001) / 20.0)
 #define bnvg_ir_level    float(floor(fmod(bnvg_w4, 275.0) / 25.0 + 0.001) / 10.0)
-#define bnvg_thermal     int(fmod(bnvg_w4, 25.0) + 0.5)	// estilo*4 + color + 1, y 12 mas si se marca el fuego
+#define bnvg_thermal     int(fmod(bnvg_w4, 25.0) + 0.5)	// style*4 + color + 1, plus 12 if fire is highlighted
 #define tube_radius float(bnvg_digit1(shader_param_7.y) / 10.0)
 
 #define single_tube_centered    float2(0.5f,  -0.5f + (floor(shader_param_7.x) / 100))
@@ -96,10 +96,10 @@ Texture2D s_heat;
 //   .w  floor/10 = gain_offset (0.5-3)  frac*10 = mode (0-9)
 //
 // shader_param_7:
-//   .x  floor = flip_down (1-99)        digito 1 = bloom (0-9 -> 0.0-1.0)        digitos 2-3 = desgaste (00-99)
-//   .y  floor = color_hi (0-92)         digito 1 = tube_radius (0-9)             digitos 2-3 = vaho (00-99)
-//   .z  floor = color_lo (0-99)         digito 1 = near_blur_range (1-9 meters)  digitos 2-3 = gotas (00-99)
-//   .w  floor = halo*10+imgblur (0-99)  4 digitos = near_blur (0-20) * 275 + IR (0-10) * 25 + termica (0-24)
+//   .x  floor = flip_down (1-99)        digit 1 = bloom (0-9 -> 0.0-1.0)        digits 2-3 = wear (00-99)
+//   .y  floor = color_hi (0-92)         digit 1 = tube_radius (0-9)             digits 2-3 = fogging (00-99)
+//   .z  floor = color_lo (0-99)         digit 1 = near_blur_range (1-9 meters)  digits 2-3 = raindrops (00-99)
+//   .w  floor = halo*10+imgblur (0-99)  4 digits = near_blur (0-20) * 275 + IR (0-10) * 25 + thermal (0-24)
 //        halo: floor(w_floor/10)/9       imgblur: (w_floor%10)/9
 //   Color: P = color_hi*100 + color_lo, r=floor(P/441)/20, g=floor(P%441/21)/20, b=(P%21)/20
 
@@ -137,7 +137,7 @@ struct NVGParams
 	float dist_att_strength;
 	float halo_intensity;
 	float image_blur;
-	float fixed_pattern;	// "chicken wire" hexagonal del haz de fibra optica (0 = nada)
+	float fixed_pattern;	// hexagonal "chicken wire" of the fiber optic bundle (0 = none)
 };
 float get_flip_down_scale()
 {
@@ -204,8 +204,8 @@ float calc_pano_vignette(float2 tc, float vignette_amount)
 	// Screen-blend the three stadium vignettes
 	float vig = 1.0 - (1.0 - vig_center) * (1.0 - vig_left) * (1.0 - vig_right);
 
-	// Sin barras de costura rectas: dejaban una linea vertical en mitad del tubo central.
-	// El solape curvo entre tubos lo dibuja bnvg_pano_side().
+	// No straight seam bars: they left a vertical line in the middle of the central tube.
+	// The curved overlap between tubes is drawn by bnvg_pano_side().
 	return vig;
 }
 // Lens mask — branchless tube selection (Credit: LVutner)
@@ -245,12 +245,12 @@ float compute_lens_mask(float2 masktc, float num_tubes)
 	+ is_quad_classic  * quad_classic;
 }
 // ------------------------------------------------------------------
-// MARCOS (BetterBeefsNVG): distancia normalizada al borde del tubo.
-// 0 = centro, 1 = borde exacto del tubo; > 1 fuera. Mismo trazado que compute_lens_mask,
-// pero continuo, para poder suavizar el borde y dibujar la carcasa del ocular.
+// FRAMES (BetterBeefsNVG): normalized distance to the edge of the tube.
+// 0 = center, 1 = exact edge of the tube; > 1 outside. Same shape as compute_lens_mask,
+// but continuous, so the edge can be smoothed and the eyepiece housing drawn.
 // ------------------------------------------------------------------
-#define BNVG_BEZEL_WIDTH   float(0.10)	// grosor de la carcasa del ocular (en radios de tubo)
-#define BNVG_EDGE_SOFT     float(0.82)	// a partir de aqui la optica del ocular desenfoca el borde
+#define BNVG_BEZEL_WIDTH   float(0.10)	// thickness of the eyepiece housing (in tube radii)
+#define BNVG_EDGE_SOFT     float(0.82)	// from here on, the eyepiece optics blur the edge
 
 float bnvg_lens_dist(float2 masktc, float num_tubes)
 {
@@ -284,8 +284,8 @@ float bnvg_lens_dist(float2 masktc, float num_tubes)
 	+ is_none          * 10.0;
 }
 
-// GPNVG-18: cuanto de este pixel pertenece a los tubos laterales (0 = tubos centrales, 1 = lateral)
-// y una linea oscura suave donde el borde de los tubos centrales se superpone a los laterales.
+// GPNVG-18: how much of this pixel belongs to the side tubes (0 = central tubes, 1 = side)
+// and a soft dark line where the edge of the central tubes overlaps the side ones.
 float2 bnvg_pano_side(float2 masktc)
 {
 	masktc.y *= get_flip_down_scale();
@@ -296,7 +296,7 @@ float2 bnvg_pano_side(float2 masktc)
 	return float2(side, seam);
 }
 
-// Patron hexagonal fijo del haz de fibra optica ("chicken wire"). Devuelve 0..1 (1 = linea).
+// Fixed hexagonal pattern of the fiber optic bundle ("chicken wire"). Returns 0..1 (1 = line).
 float bnvg_hex_lines(float2 p)
 {
 	const float2 s = float2(1.0, 1.7320508);
@@ -304,11 +304,11 @@ float bnvg_hex_lines(float2 p)
 	float4 h = float4(p - hC.xy * s, p - (hC.zw + 0.5) * s);
 	float2 q = (dot(h.xy, h.xy) < dot(h.zw, h.zw)) ? h.xy : h.zw;
 	q = abs(q);
-	float d = max(dot(q, s * 0.5), q.x);	// 0.5 = borde de la celda
+	float d = max(dot(q, s * 0.5), q.x);	// 0.5 = edge of the cell
 	return smoothstep(0.44, 0.5, d);
 }
 
-// Fuera del tubo: modo de fondo + carcasa del ocular alrededor del tubo
+// Outside the tube: background mode + eyepiece housing around the tube
 float3 bnvg_outside(float3 image, float3 half_res_blur, float lens_d)
 {
 	float mode = round(frac(shader_param_8.w) * 10.0);
@@ -323,8 +323,8 @@ float3 bnvg_outside(float3 image, float3 half_res_blur, float lens_d)
 
 	float3 bg = is_blur * result_blur + is_black * result_black + is_clear * result_clear;
 
-	// Carcasa: anillo negro mate pegado al tubo que se funde con el fondo hacia fuera,
-	// con un reflejo tenue en el aro que sujeta la lente.
+	// Housing: matte black ring against the tube that blends outwards into the background,
+	// with a faint reflection on the rim that holds the lens.
 	float t = saturate((lens_d - 1.0) / BNVG_BEZEL_WIDTH);
 	float housing_k = smoothstep(0.55, 1.0, t);
 	float rim = exp(-((t - 0.12) * (t - 0.12)) / 0.0025) * 0.035;
@@ -486,7 +486,7 @@ float3 luma_sharpen(float3 image, float2 uv, float detail = 1.0)
 			accumY += s * (9.0 - notCentre*10.0);
 		}
 	}
-	accumY *= detail / 9.0;	// detail < 1: menos realce con el mismo tono de color
+	accumY *= detail / 9.0;	// detail < 1: less sharpening with the same color tone
 	float gain = 0.9;
 	accumY = (accumY + yuv.x)*gain;
 	image = RGBFromYUV (float3(accumY,yuv.y,yuv.z));
@@ -623,8 +623,8 @@ float3 hsv2rgb(float3 c) {
 }
 
 // ------------------------------------------------------------------
-// FASE 3 (BetterBeefsNVG): lluvia y vaho en la lente, desgaste del tubo.
-// Coordenadas p: corregidas de aspecto, 1 unidad = alto de la pantalla.
+// BetterBeefsNVG: rain and fogging on the lens, tube wear.
+// Coordinates p: aspect corrected, 1 unit = screen height.
 // ------------------------------------------------------------------
 float bnvg_hash1(float2 p)
 {
@@ -649,7 +649,7 @@ float bnvg_vnoise(float2 p)
 				lerp(bnvg_hash1(i + float2(0.0, 1.0)), bnvg_hash1(i + float2(1.0, 1.0)), f.x), f.y);
 }
 
-// Gotas quietas: aparecen, se quedan un rato y se secan. xy = desplazamiento de la imagen, z = mascara, w = brillo (+ claro, - oscuro)
+// Still drops: they appear, stay for a while and dry up. xy = image offset, z = mask, w = brightness (+ light, - dark)
 float4 bnvg_drops_still(float2 p, float t, float cells, float seed, float density)
 {
 	float2 g = p * cells + seed * 17.3;
@@ -663,18 +663,18 @@ float4 bnvg_drops_still(float2 p, float t, float cells, float seed, float densit
 	float alive = step(h.z, density) * smoothstep(0.0, 0.05, k) * (1.0 - smoothstep(0.55, 1.0, k));
 	float rad = lerp(0.09, 0.24, h.x * h.x);
 	float2 d = f - (h.xy - 0.5) * 0.46;
-	// ninguna gota es un circulo perfecto
+	// no drop is a perfect circle
 	float ang = atan2(d.y, d.x + 1e-5);
 	d *= 1.0 + 0.10 * sin(ang * 2.0 + h0.z * 6.283) + 0.06 * sin(ang * 3.0 + h0.y * 6.283);
 	d.y *= 0.88;
-	float q = saturate(1.0 - dot(d, d) / (rad * rad));	// perfil de casquete: 1 en el centro, 0 en el borde
+	float q = saturate(1.0 - dot(d, d) / (rad * rad));	// cap profile: 1 at the center, 0 at the edge
 	float m = smoothstep(0.0, 0.65, q) * alive;
-	// la gota invierte la escena: cielo (claro) abajo y suelo (oscuro) arriba
+	// the drop flips the scene: sky (bright) at the bottom and ground (dark) at the top
 	float shade = m * (d.y / rad) * 0.45 - smoothstep(0.0, 0.15, q) * smoothstep(0.55, 0.15, q) * alive * 0.16;
-	return float4(-d * 2.2 / cells * q * alive, m, shade);	// la gota hace de lente: invierte lo que hay detras
+	return float4(-d * 2.2 / cells * q * alive, m, shade);	// the drop acts as a lens: it flips what is behind it
 }
 
-// Gotas que resbalan: bajan a tirones y dejan un rastro fino
+// Sliding drops: they move down in jerks and leave a thin trail
 float4 bnvg_drops_running(float2 p, float t, float density)
 {
 	float2 a = float2(9.0, 2.1);
@@ -692,10 +692,10 @@ float4 bnvg_drops_running(float2 p, float t, float density)
 	float2 dh = float2(d.x, d.y * 0.8);
 	float q = saturate(1.0 - dot(dh, dh) / (rad * rad));
 	float head = smoothstep(0.0, 0.40, q);
-	float up = frac(y);	// 0 = arriba de la celda, 0.78 = la gota
+	float up = frac(y);	// 0 = top of the cell, 0.78 = the drop
 	float trail = smoothstep(rad * 0.55, rad * 0.15, abs(d.x)) * smoothstep(0.15, 0.78, up) * step(up, 0.78) * 0.45;
 	float m = max(head, trail) * alive;
-	// el reguero solo emborrona: si desplazara la imagen dejaria rayas horizontales
+	// the trail only blurs: offsetting the image would leave horizontal streaks
 	float2 ofs = -d * 2.2 * q * alive;
 	float shade = head * (dh.y / rad) * 0.45 - smoothstep(0.0, 0.15, q) * smoothstep(0.55, 0.15, q) * 0.16;
 	return float4(ofs, m, shade * alive);
@@ -709,7 +709,7 @@ float4 bnvg_lens_drops(float2 p, float t, float amount)
 	return float4(r.xy, saturate(r.z), clamp(r.w, -0.5, 0.5));
 }
 
-// Vaho: entra desde el borde del ocular hacia el centro, con contorno irregular
+// Fogging: comes in from the edge of the eyepiece towards the center, with an uneven outline
 float bnvg_fog_mask(float2 p, float lens_d, float amount)
 {
 	float n = bnvg_vnoise(p * 5.0) * 0.6 + bnvg_vnoise(p * 13.0 + 7.0) * 0.4;
@@ -717,7 +717,7 @@ float bnvg_fog_mask(float2 p, float lens_d, float amount)
 	return smoothstep(start, start + 0.55, lens_d + (n - 0.5) * 0.40) * saturate(amount * 4.0);
 }
 
-// Desenfoque amplio para el vaho y el agua. El canal B sale de s_image: en s_blur_2 es la profundidad
+// Wide blur for fogging and water. The B channel comes from s_image: in s_blur_2 it is depth
 float3 bnvg_soft_blur(float2 tc, float radius)
 {
 	float3 sum = float3(s_blur_2.SampleLevel(smp_rtlinear, tc, 0).rg, s_image.SampleLevel(smp_rtlinear, tc, 0).b);
@@ -732,7 +732,7 @@ float3 bnvg_soft_blur(float2 tc, float radius)
 	return sum / 13.0;
 }
 
-// Manchas negras fijas del tubo gastado. 0 = limpio, 1 = negro
+// Fixed black spots of a worn tube. 0 = clean, 1 = black
 float bnvg_spot_layer(float2 p, float cells, float seed, float density)
 {
 	float2 g = p * cells + seed;
@@ -741,7 +741,7 @@ float bnvg_spot_layer(float2 p, float cells, float seed, float density)
 	float size = bnvg_hash1(id + seed * 5.7 + 11.0);
 	float rad = lerp(0.05, 0.20, size * size);
 	float2 d = frac(g) - 0.5 - (h.xy - 0.5) * 0.55;
-	// cada mancha aparece cuando el desgaste pasa de su umbral y crece un poco despues
+	// each spot appears when wear passes its threshold and grows a little afterwards
 	float grow = saturate((density - h.z) * 8.0);
 	rad *= 0.5 + 0.5 * grow;
 	return (1.0 - smoothstep(rad * 0.45, rad, length(d))) * step(h.z, density) * lerp(0.55, 0.92, size);
@@ -749,52 +749,52 @@ float bnvg_spot_layer(float2 p, float cells, float seed, float density)
 
 float bnvg_wear_spots(float2 p, float wear)
 {
-	float gen = floor(shader_param_8.x);	// dibujo distinto en cada generacion
+	float gen = floor(shader_param_8.x);	// different pattern for each generation
 	float a = bnvg_spot_layer(p, 7.0, 5.0 + gen * 13.0, wear * 0.22);
 	float b = bnvg_spot_layer(p, 18.0, 9.0 + gen * 7.0, wear * 0.16);
-	// el centro, donde se apunta, queda siempre limpio
+	// the center, where the player aims, always stays clean
 	return max(a, b) * smoothstep(0.07, 0.14, distance(p, float2(0.5, 0.5)));
 }
 
-// FASE 4: ILUMINADOR INFRARROJO
-// Un foco junto a los ojos no proyecta sombras visibles, asi que basta con iluminar lo que ya se ve:
-// cono de luz, caida con la distancia y angulo de la superficie. Devuelve la luz (0..1) que llega al pixel.
+// INFRARED ILLUMINATOR
+// A light next to the eyes casts no visible shadows, so it is enough to light what is already in view:
+// light cone, distance falloff and surface angle. Returns the light (0..1) that reaches the pixel.
 float bnvg_ir_light(float2 tc)
 {
 	float2 px = floor(saturate(tc) * (screen_res.xy - 1.0)) + 0.5;
 	float4 g = s_position.Load(int3(px, 0), 0);
-	if (g.z < 0.001) return 0.0;	// cielo
+	if (g.z < 0.001) return 0.0;	// sky
 
 	float3 P = float3(g.z * (px * pos_decompression_params.zw - pos_decompression_params.xy), g.z);
 	float dist = length(P);
 	float3 view = P / dist;
 
 	float facing = saturate(-dot(gbuf_unpack_normal(g.xy), view));
-	float beam = 0.12 + 0.88 * smoothstep(0.72, 0.98, view.z);	// foco central y algo de luz alrededor
+	float beam = 0.12 + 0.88 * smoothstep(0.72, 0.98, view.z);	// central beam with some light around it
 	float reach = (1.0 - smoothstep(40.0, 80.0, dist)) / (1.0 + dist * dist / 400.0);
-	float close = lerp(0.04, 1.0, smoothstep(0.7, 2.2, dist));	// que el arma no deslumbre
+	float close = lerp(0.04, 1.0, smoothstep(0.7, 2.2, dist));	// keeps the weapon from dazzling
 	return (0.35 + 0.65 * facing) * beam * reach * close;
 }
 
-// Direccion desde el ojo hasta un pixel (z = 1)
+// Direction from the eye to a pixel (z = 1)
 float3 bnvg_ray(float2 px)
 {
 	return float3(px * pos_decompression_params.zw - pos_decompression_params.xy, 1.0);
 }
 
-// FASE 4: FUSION TERMICA
-// x = cuerpos, y = fuego. El fuego lo escribe bnvg_fire.h. g = posicion del pixel, solo si hay un cuerpo
+// THERMAL FUSION
+// x = bodies, y = fire. Fire is written by bnvg_fire.h. g = pixel position, only if there is a body
 float2 bnvg_heat(float2 px, out float4 g)
 {
 	int3 at = int3(clamp(px, 0.0, screen_res.xy - 1.0), 0);
 	float2 h = s_heat.Load(at).rg;
 	g = 0.0;
 	[branch] if (h.r > 0.0) g = s_position.Load(at, 0);
-	// Las manos y el arma propias ya llegan frias (deffer_base_hud_*.ps). Esto es solo un seguro muy de cerca
+	// The player's own hands and weapon already arrive cold (deffer_base_hud_*.ps). This is just a safeguard at very close range
 	return float2(h.r * smoothstep(0.35, 0.55, g.z * length(bnvg_ray(px))), h.g);
 }
 
-// Colores de camara termica: de morado (tibio) a amarillo claro (caliente)
+// Thermal camera colors: from purple (warm) to light yellow (hot)
 float3 bnvg_iron(float t)
 {
 	float3 c = lerp(float3(0.12, 0.03, 0.30), float3(0.52, 0.05, 0.58), smoothstep(0.00, 0.30, t));
@@ -803,7 +803,7 @@ float3 bnvg_iron(float t)
 	return lerp(c, float3(1.00, 0.97, 0.78), smoothstep(0.82, 1.00, t));
 }
 
-// x = contorno, y = cuerpo, z = temperatura, w = fuego
+// x = outline, y = body, z = temperature, w = fire
 float4 bnvg_thermal_mask(float2 tc)
 {
 	float2 px = floor(saturate(tc) * (screen_res.xy - 1.0)) + 0.5;
@@ -831,18 +831,18 @@ float4 bnvg_thermal_mask(float2 tc)
 	}
 	float edge = max(hi - lo, (hi2 - lo2) * 0.55);
 
-	// Volumen del cuerpo, suavizado para que no se vean las arrugas de la ropa: mas radio cuanto mas cerca
+	// Body volume, smoothed so clothing wrinkles do not show: larger radius the closer it is
 	[branch] if (sum > 0.01)
 	{
 		float rad = unit * clamp(50.0 / max(depth, 1.0), 3.0, 14.0);
 		[unroll] for (int j = 0; j < 12; j++)
 		{
-			float a = 2.3999632 * j;	// espiral, reparte las muestras por todo el circulo
+			float a = 2.3999632 * j;	// spiral, spreads the samples over the whole circle
 			float2 h3 = bnvg_heat(px + float2(cos(a), sin(a)) * rad * sqrt((j + 0.5) / 12.0), gi);
 			n += gbuf_unpack_normal(gi.xy) * h3.x;
 		}
 	}
-	// Respecto a la linea de vision de este punto: si no, a los lados todo saldria frio
+	// Relative to the line of sight at this point: otherwise everything towards the sides would look cold
 	float facing = saturate(-dot(n, normalize(bnvg_ray(px))) / max(length(n), 0.0001));
 	float body = sum / 9.0;
 	float temp = saturate(hi) * lerp(0.25, 0.95, facing * facing);
@@ -858,12 +858,12 @@ float4 nvg_process(p_screen I, NVGParams params)
 	float lua_param_nvg_num_tubes = frac(shader_param_8.x) * 10.0f;
 	float lens_d = bnvg_lens_dist(corrected_texturecoords, lua_param_nvg_num_tubes);
 
-	// FASE 3: estado de la lente (0..1)
+	// Lens state (0..1)
 	float lens_wear = bnvg_digit23(shader_param_7.x);
 	float lens_fog  = bnvg_digit23(shader_param_7.y);
 	float lens_rain = bnvg_digit23(shader_param_7.z);
 
-	// Gotas: desplazan la imagen. Se anulan cerca del borde para no traer imagen de fuera del tubo
+	// Drops: they offset the image. Canceled near the edge so they do not pull in image from outside the tube
 	float4 drops = float4(0.0, 0.0, 0.0, 0.0);
 	if (lens_rain > 0.005 && lens_d < 1.0)
 	{
@@ -873,19 +873,19 @@ float4 nvg_process(p_screen I, NVGParams params)
 	float2 lens_tc = I.tc0 + drops.xy * float2(screen_res.y / screen_res.x, 1.0);
 
 	float3 image = s_image.SampleLevel(smp_rtlinear, lens_tc, 0).xyz;
-	float ir_albedo = image.b;	// color propio de las superficies (combine_1.ps lo guarda en B)
+	float ir_albedo = image.b;	// surface color (combine_1.ps stores it in B)
 	float3 half_res_blur = s_blur_2.SampleLevel(smp_rtlinear, lens_tc, 0).rgb;
 	float3 quarter_res_blur = s_blur_4.SampleLevel(smp_rtlinear, lens_tc, 0).rgb;
 	float3 eighth_res_blur = s_blur_8.SampleLevel(smp_rtlinear, lens_tc, 0).rgb;
 
 	// Unpack MCM-driven params from shader_param_7
-	// .x digito 1 = bloom(0..9), .w floor = halo*10+imgblur(0..99), .w frac = near_blur(00..99)
+	// .x digit 1 = bloom(0..9), .w floor = halo*10+imgblur(0..99), .w frac = near_blur(00..99)
 	float lua_bloom_strength = bnvg_digit1(shader_param_7.x) / 9.0;
 	float packed_w = floor(shader_param_7.w);
 	float lua_halo_intensity = floor(packed_w / 10.0) / 9.0;
 	float lua_image_blur = fmod(packed_w, 10.0) / 9.0;
 
-	// Borde del tubo suavizado (antes era un corte duro con dientes de sierra)
+	// Smoothed tube edge (it used to be a hard, jagged cut)
 	float lens_aa = 5.0 / screen_res.y;
 	float lens_mask = 1.0 - smoothstep(1.0 - lens_aa, 1.0, lens_d);
 	float3 outside_color = bnvg_outside(image, half_res_blur, lens_d);
@@ -895,11 +895,11 @@ float4 nvg_process(p_screen I, NVGParams params)
 		float is_pano = step(abs(lua_param_nvg_num_tubes - 4.0), 0.02);
 		float2 pano_side = bnvg_pano_side(corrected_texturecoords) * is_pano;
 
-		// Optica del ocular: el borde del campo se ve algo desenfocado.
-		// Solo .rg: en s_blur_2 el canal B es la profundidad (ver pp_blur.ps), no imagen, y aclararia el borde.
+		// Eyepiece optics: the edge of the field of view looks slightly blurred.
+		// Only .rg: in s_blur_2 the B channel is depth (see pp_blur.ps), not image, and it would brighten the edge.
 		float edge_soft = smoothstep(BNVG_EDGE_SOFT, 1.0, lens_d);
 		image.rg = lerp(image.rg, half_res_blur.rg, edge_soft * 0.85);
-		// GPNVG-18: los tubos laterales son vision periferica, un poco mas blandos
+		// GPNVG-18: the side tubes are peripheral vision, slightly softer
 		image.rg = lerp(image.rg, half_res_blur.rg, pano_side.x * 0.35);
 
 		float4 jitter = float4(
@@ -923,7 +923,7 @@ float4 nvg_process(p_screen I, NVGParams params)
 		float3 near_blur_source = lerp(half_res_blur, quarter_res_blur, saturate(img_blur + 0.5));
 		image = lerp(image, near_blur_source, blur_mix);
 
-		// VAHO y GOTAS: emborronan la imagen (las gotas limpian el vaho a su paso)
+		// FOGGING and DROPS: they blur the image (drops wipe the fogging off as they pass)
 		float fog_m = 0.0;
 		float water = saturate(drops.z * 1.8);
 		float3 lens_soft = float3(0.0, 0.0, 0.0);
@@ -938,16 +938,16 @@ float4 nvg_process(p_screen I, NVGParams params)
 			image *= 1.0 + drops.w;
 		}
 
-		// FASE 4: ILUMINADOR INFRARROJO
+		// INFRARED ILLUMINATOR
 		if (bnvg_ir_level > 0.05)
 		{
 			float ir = bnvg_ir_light(lens_tc) * bnvg_ir_level;
-			// Raiz: de noche los colores llegan muy oscuros, y en infrarrojo todo refleja mas parecido.
-			// La exponencial evita que lo cercano se queme en blanco.
-			// El color guardado ya viene multiplicado por la ganancia: se compensa en parte, o al maximo lo quemaria todo.
+			// Square root: at night colors arrive very dark, and in infrared everything reflects more alike.
+			// The exponential keeps close things from blowing out to white.
+			// The stored color is already multiplied by the gain: partly compensate for it, or maximum gain would blow everything out.
 			float ir_gain = max(floor(shader_param_8.y) / 10.0, 0.1);
 			float lit = 1.0 - exp(-sqrt(max(ir_albedo, 0.0) * sqrt(0.5 / ir_gain)) * ir * BNVG_IR_GAIN);
-			// Solo rellena el margen que queda hasta el punto de quemado (ver WASHOUT)
+			// Only fills the headroom left below the washout point (see WASHOUT)
 			float ir_ceil = 0.85 - (round(frac(shader_param_8.y) * 10.0) + 1.0) / 20.0;
 			float ir_base = (image.r * 3.0 + image.b) / 4.0 + image.g;
 			float ir_room = saturate(1.0 - ir_base / max(ir_ceil, 0.2));
@@ -976,7 +976,7 @@ float4 nvg_process(p_screen I, NVGParams params)
 		float lua_param_nvg_gain_current = floor(shader_param_8.y) / 10.0f;
 		image.r += jitter.y * (params.noise_factor * pow(lua_param_nvg_gain_current, 0.5));
 
-		// DESGASTE: grano que aumenta con el uso
+		// WEAR: grain that increases with use
 		image.r += (jitter.y - 0.35) * lens_wear * 0.075 * sqrt(max(lua_param_nvg_gain_current, 0.1));
 		image.r = max(image.r, 0.0);
 
@@ -994,15 +994,15 @@ float4 nvg_process(p_screen I, NVGParams params)
 		image.rgb = luma * nvg_active_color;
 
 		// --- WASHOUT (white-hot pixels) ---
-		// Transicion suave hacia fosforo saturado (color de la NVG muy claro) en vez de manchas grises planas.
-		// Empieza casi donde el original (threshold - 0.05) pero termina por encima del umbral,
-		// asi solo se queman las zonas realmente brillantes y el borde queda suave.
+		// Smooth transition to saturated phosphor (a very light NVG color) instead of flat grey patches.
+		// Starts almost where the original did (threshold - 0.05) but ends above the threshold,
+		// so only the really bright areas wash out and the edge stays smooth.
 		float washout_mask = smoothstep(saturate(threshold - 0.05), threshold + 0.15, luma);
 		float washout_peak = max(max(max(nvg_active_color.r, nvg_active_color.g), nvg_active_color.b), 0.001);
 		float3 washout_color = lerp(nvg_active_color / washout_peak, float3(1.0, 1.0, 1.0), 0.55);
 		image.rgb = lerp(image.rgb, washout_color, washout_mask);
 
-		// --- VAHO --- velo lechoso que quita contraste
+		// --- FOGGING --- milky veil that lowers contrast
 		float veil_luma = saturate(lens_soft.r * 0.75 + lens_soft.g);
 		image.rgb = lerp(image.rgb, nvg_active_color * saturate(veil_luma * 0.9 + 0.035), fog_m * 0.55);
 
@@ -1033,13 +1033,13 @@ float4 nvg_process(p_screen I, NVGParams params)
 
 		if (params.sharpen_factor > 0.001)
 		{
-			// sin realce donde hay vaho o agua: devolveria el detalle que acaban de borrar
+			// no sharpening where there is fogging or water: it would bring back the detail they just blurred
 			float3 sharpened = luma_sharpen(image, lens_tc, 1.0 - max(fog_m, water));
 			image = lerp(image, sharpened, saturate(params.sharpen_factor));
 		}
 
-		// FASE 4: FUSION TERMICA (en todos los tubos)
-		// 1-3 contorno, 4-6 relleno, 7-9 ambos; dentro de cada grupo: naranja, blanco, rojo
+		// THERMAL FUSION (in every tube)
+		// 1-4 outline, 5-8 fill, 9-12 both; within each group: orange, white, red, thermal camera
 		if (bnvg_thermal > 0)
 		{
 			float4 th = bnvg_thermal_mask(lens_tc);
@@ -1055,7 +1055,7 @@ float4 nvg_process(p_screen I, NVGParams params)
 			float3 th_color = lerp(th_body, th_line, th_edge);
 			float th_amount = max(th_edge, th_fill);
 
-			// Fuego: siempre relleno
+			// Fire: always filled
 			float th_fire = saturate(th.w * 2.0) * 0.85;
 			th_color = lerp(th_color, th_iron ? bnvg_iron(0.38 + 0.54 * th.w) : lerp(th_line, float3(1.0, 1.0, 1.0), 0.20 * th.w), saturate(th_fire * 1.5));
 			th_amount = max(th_amount, th_fire);
@@ -1064,23 +1064,23 @@ float4 nvg_process(p_screen I, NVGParams params)
 			image.rgb = lerp(image.rgb, th_color, saturate(th_amount * 0.9));
 		}
 
-		// DESGASTE: manchas negras fijas
+		// WEAR: fixed black spots
 		if (lens_wear > 0.005)
 		{
 			image.rgb *= 1.0 - bnvg_wear_spots(corrected_texturecoords, lens_wear);
 		}
 
-		// PATRON HEXAGONAL FIJO (fibra optica): mas visible con ganancia alta y en zonas claras
+		// FIXED HEXAGONAL PATTERN (fiber optics): more visible at high gain and in bright areas
 		if (params.fixed_pattern > 0.001)
 		{
-			float hex_cells = 34.0;	// celdas a lo alto de la pantalla
+			float hex_cells = 34.0;	// cells along the screen height
 			float hex = bnvg_hex_lines(corrected_texturecoords * hex_cells);
 			float hex_luma = saturate(dot(image.rgb, luma_conversion_coeff) * 2.0);
 			float hex_gain = saturate(lua_param_nvg_gain_current / 2.0);
 			image.rgb *= 1.0 - params.fixed_pattern * hex * hex_luma * (0.5 + 0.5 * hex_gain);
 		}
 
-		// GPNVG-18: laterales algo mas oscuros y linea de solape con los tubos centrales
+		// GPNVG-18: slightly darker side tubes, and overlap line with the central tubes
 		image.rgb *= 1.0 - 0.12 * pano_side.x;
 		image.rgb *= 1.0 - 0.45 * pano_side.y;
 
@@ -1089,7 +1089,7 @@ float4 nvg_process(p_screen I, NVGParams params)
 		float vignette = calc_vignette(lua_param_nvg_num_tubes, I.tc0, lua_param_vignette_current);
 		image = saturate(image * vignette);
 
-		// Ultimo anillo del campo: el borde de la lente oscurece un poco antes del corte
+		// Last ring of the field: the edge of the lens darkens slightly before the cut
 		image *= 1.0 - 0.35 * smoothstep(0.93, 1.0, lens_d);
 
 		return float4(lerp(outside_color, image, lens_mask), 1.0);

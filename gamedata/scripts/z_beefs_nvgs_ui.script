@@ -1,28 +1,28 @@
 -----------------------------------------------------------------------------
---		BetterBeefsNVG - menu dentro del juego (Mayus + M)
+--		BetterBeefsNVG - in-game menu (Shift + M)
 --
---		Cada fila lee y escribe una opcion del MCM y se ve al momento. Las medidas
---		estan en pixeles a 1440p; los XML (ui_beef_nvg_settings*.xml) las pasan a
---		las unidades de cada proporcion de pantalla.
+--		Each row reads and writes an MCM option and takes effect at once. Sizes
+--		are in pixels at 1440p; the XML files (ui_beef_nvg_settings*.xml) convert them
+--		to the units of each aspect ratio.
 -----------------------------------------------------------------------------
 
 local GUI = nil
 local last_page = 1
-local gen = 1						-- generacion de la NVG puesta
+local gen = 1						-- generation of the equipped NVG
 
 local PANEL_W, PANEL_H = 600, 740
 local ROW_H = 44
-local SAVE_DELAY = 500				-- ms sin cambios antes de guardar en disco
+local SAVE_DELAY = 500				-- ms without changes before writing to disk
 
 local WHITE = GetARGB(255, 226, 230, 228)
 local GREY = GetARGB(255, 158, 166, 162)
 local DARK = GetARGB(255, 10, 14, 12)
 
 -----------------------------------------------------------------------------
---		Opciones
+--		Options
 -----------------------------------------------------------------------------
 
--- "genN" en el nombre de la opcion se cambia por la generacion puesta
+-- "genN" in the option name is replaced by the equipped generation
 local function full_key(key)
 	return (key:gsub("genN", "gen" .. gen))
 end
@@ -31,7 +31,7 @@ local function get(key)
 	return z_beefs_nvgs_mcm.get_config(full_key(key))
 end
 
-local dirty_tg = nil				-- momento del ultimo cambio sin guardar
+local dirty_tg = nil				-- time of the last unsaved change
 
 local function store(key, value)
 	z_beefs_nvgs_mcm.store_config(full_key(key), value)
@@ -51,7 +51,7 @@ local function flush()
 	end
 end
 
--- zero: texto que sustituye al 0
+-- zero: text shown instead of 0
 local function slider(label, key, min, max, step, fmt, desc, zero)
 	return { kind = "slider", label = label, desc = desc or ("ui_mcm_beef_nvg_" .. key .. "_desc"), min = min, max = max, step = step, fmt = fmt, zero = zero,
 		get = function() return get(key) end,
@@ -66,7 +66,7 @@ local function check(label, key)
 		reset = function() store(key, z_beefs_nvgs_mcm.get_default(full_key(key))) end }
 end
 
--- options: { {valor, texto}, ... }
+-- options: { {value, text}, ... }
 local function list(label, key, options, desc)
 	local function index()
 		local v, best, dist = tonumber(get(key)) or 0, 1, math.huge
@@ -82,7 +82,7 @@ local function list(label, key, options, desc)
 		reset = function() store(key, z_beefs_nvgs_mcm.get_default(full_key(key))) end }
 end
 
--- Color: si hay un preset elegido, las barras muestran sus componentes
+-- Color: if a preset is selected, the sliders show its components
 local CHANNELS = { "r", "g", "b" }
 
 local function color_preset()
@@ -158,7 +158,7 @@ local PAGES = {
 	} },
 }
 
--- Paso de la barra en el que cae un valor
+-- Slider step that matches a value
 local function to_step(row, v)
 	local top = math.floor((row.max - row.min) / row.step + 0.5)
 	return math.max(0, math.min(top, math.floor(((tonumber(v) or row.min) - row.min) / row.step + 0.5)))
@@ -168,7 +168,7 @@ local function from_step(row, k)
 	return math.floor((row.min + k * row.step) * 100 + 0.5) / 100
 end
 
--- Color del fosforo, aclarado para que se lea sobre fondo oscuro
+-- Phosphor color, lightened so it can be read on a dark background
 local function accent_rgb()
 	local c = color_now()
 	local m = math.max(c[1], c[2], c[3], 0.01)
@@ -177,7 +177,7 @@ local function accent_rgb()
 end
 
 -----------------------------------------------------------------------------
---		Ventana
+--		Window
 -----------------------------------------------------------------------------
 
 class "NVGSettingsDialog" (CUIScriptWnd)
@@ -202,7 +202,7 @@ function NVGSettingsDialog:Fill(parent, x, y, w, h, color)
 	return s
 end
 
--- Los textos llevan su tamano en el XML
+-- Text size is set in the XML
 function NVGSettingsDialog:Text(node, parent, x, y, text, color)
 	local s = self:Place(self.xml:InitStatic(node, parent), x, y)
 	local t = s:TextControl()
@@ -239,7 +239,7 @@ function NVGSettingsDialog:InitControls()
 	self:Fill(self.back, 24, 574, PANEL_W - 48, 1, GetARGB(70, 255, 255, 255))
 	self.desc = self:Text("t_desc", self.back, 24, 586, "", GREY)
 
-	-- Pestanas
+	-- Tabs
 	self.pages = {}
 	local tab_w = (PANEL_W - 48) / #PAGES
 	for i, def in ipairs(PAGES) do
@@ -334,8 +334,8 @@ local function set_text(row, text)
 	end
 end
 
--- Pone en la pagina abierta lo que hay en el MCM; con force = false, ademas, recoge lo que
--- se haya movido con el raton
+-- Shows the MCM values on the open page; with force = false, it also picks up whatever
+-- was moved with the mouse
 function NVGSettingsDialog:Refresh(force)
 	local ar, ag, ab = accent_rgb()
 	local accent = GetARGB(255, ar, ag, ab)
@@ -381,7 +381,7 @@ function NVGSettingsDialog:Refresh(force)
 	if changed then apply() end
 end
 
--- Fila bajo el raton: se aclara y su explicacion sale abajo
+-- Row under the mouse: it lights up and its description is shown below
 function NVGSettingsDialog:UpdateHover()
 	for _, row in ipairs(self.rows[last_page]) do
 		local over = row.bg:IsCursorOverWindow()
@@ -461,7 +461,7 @@ function open_dialog()
 end
 
 local function on_screen_resolution_changed()
-	GUI = nil -- se recrea con las medidas de la nueva resolucion
+	GUI = nil -- recreated with the sizes for the new resolution
 end
 
 function on_game_start()

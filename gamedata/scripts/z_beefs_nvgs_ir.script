@@ -1,24 +1,24 @@
 -----------------------------------------------------------------------------
---		BetterBeefsNVG - FASE 4: iluminador infrarrojo y fusion termica
+--		BetterBeefsNVG - infrared illuminator and thermal fusion
 --
---		Se encienden y apagan con una tecla mientras la NVG esta puesta.
---		z_beefs_nvgs lee get_packed() al enviar los parametros al shader.
+--		Toggled with a key while the NVG is on.
+--		z_beefs_nvgs reads get_packed() when sending the parameters to the shader.
 -----------------------------------------------------------------------------
 
--- Opciones del MCM
-local ir_key, ir_mod = DIK_keys.DIK_X, 0		-- 0 = sin tecla extra, 1 = Mayus, 2 = Ctrl, 3 = Alt
+-- MCM options
+local ir_key, ir_mod = DIK_keys.DIK_X, 0		-- 0 = no extra key, 1 = Shift, 2 = Ctrl, 3 = Alt
 local th_key, th_mod = DIK_keys.DIK_X, 1
 local ir_strength = 0.7
-local th_min_gen = 3							-- generacion minima con canal termico (4 = ninguna)
-local th_style, th_color = 0, 0					-- 0 contorno, 1 relleno, 2 ambos / 0 naranja, 1 blanco, 2 rojo, 3 camara termica
-local th_fire = true							-- marcar tambien el fuego
+local th_min_gen = 3							-- lowest generation with a thermal channel (4 = none)
+local th_style, th_color = 0, 0					-- 0 outline, 1 fill, 2 both / 0 orange, 1 white, 2 red, 3 thermal camera
+local th_fire = true							-- also highlight fire
 local drain_mult = 1.0
 
--- Estado
+-- State
 local ir_on, th_on = false, false
 local last_toggle_tg = 0
 
--- Consumo extra, en las unidades de devices.ltx (la NVG encendida gasta 0.01)
+-- Extra drain, in devices.ltx units (the NVG itself uses 0.01 while on)
 local DRAIN_IR = 0.006
 local DRAIN_TH = 0.010
 
@@ -34,7 +34,7 @@ local function nvg_on()
 	return db.actor and item_device and item_device.nv_state
 end
 
--- Generacion de la NVG equipada, 0 si no hay
+-- Generation of the equipped NVG, 0 if there is none
 local function equipped_gen()
 	local torch = db.actor and db.actor:item_in_slot(10)
 	local effect = torch and ini_sys:r_string_ex(torch:section(), "nv_effect")
@@ -46,10 +46,10 @@ local function thermal_available()
 end
 
 -----------------------------------------------------------------------------
---		Interfaz con z_beefs_nvgs
+--		Interface with z_beefs_nvgs
 -----------------------------------------------------------------------------
 
--- Potencia del IR (0-10), y estilo, color y fuego de la termica (0-24)
+-- IR power (0-10), and thermal style, color and fire (0-24)
 function get_packed()
 	if not nvg_on() then return 0, 0 end
 	local ir = ir_on and math.max(1, math.min(10, math.floor(ir_strength * 10 + 0.5))) or 0
@@ -57,13 +57,13 @@ function get_packed()
 	return ir, th
 end
 
--- Al quitarselas se apaga el iluminador; la termica se queda como estaba
+-- Taking the NVG off turns the illuminator off; thermal keeps its state
 function on_nvg_off()
 	ir_on = false
 	if z_beefs_nvgs_hud and z_beefs_nvgs_hud.hide_aux then z_beefs_nvgs_hud.hide_aux() end
 end
 
--- Indicador en pantalla. visible = false con el PDA o al apuntar
+-- On-screen indicator. visible = false with the PDA or while aiming
 function update_hud(visible)
 	if not (z_beefs_nvgs_hud and z_beefs_nvgs_hud.show_aux) then return end
 	local ir, th = get_packed()
@@ -75,7 +75,7 @@ function update_hud(visible)
 end
 
 -----------------------------------------------------------------------------
---		Teclas
+--		Keys
 -----------------------------------------------------------------------------
 
 local function refresh()
@@ -87,7 +87,7 @@ function ir_state()
 	return ir_on
 end
 
--- nil si las gafas puestas no tienen canal termico
+-- nil if the equipped NVG has no thermal channel
 function thermal_state()
 	if not thermal_available() then return nil end
 	return th_on
@@ -109,7 +109,7 @@ end
 
 local function pressed(key, bind_key, mod)
 	if key ~= bind_key then return false end
-	-- Sin tecla extra no se mira ninguna: se puede estar agachado (Ctrl) o esprintando
+	-- With no extra key set, none is checked: the player may be crouching (Ctrl) or sprinting
 	return mod == 0 or not (ui_mcm and ui_mcm.get_mod_key) or ui_mcm.get_mod_key(mod)
 end
 
@@ -121,7 +121,7 @@ function on_key_press(key)
 	local tg = time_global()
 	if tg < last_toggle_tg + 150 then return end
 	last_toggle_tg = tg
-	-- Misma tecla para las dos: manda la combinacion que pide tecla extra
+	-- Same key for both: the combination that needs an extra key wins
 	if th and (not ir or th_mod ~= 0) and not (ir and ir_mod ~= 0 and th_mod == 0) then
 		toggle_thermal()
 	else
@@ -130,7 +130,7 @@ function on_key_press(key)
 end
 
 -----------------------------------------------------------------------------
---		Consumo: se suma al mismo ritmo que el de la propia NVG
+--		Drain: added at the same rate as the drain of the NVG itself
 -----------------------------------------------------------------------------
 
 function get_extra_drain()
@@ -152,10 +152,10 @@ local function patch_drain()
 end
 
 -----------------------------------------------------------------------------
---		Registro
+--		Registration
 -----------------------------------------------------------------------------
 
--- El enfriamiento de los cadaveres y los zombis (mutantes) sin calor los lleva el motor
+-- The engine handles corpse cooling and zombies (mutants) without heat
 local engine_heat = nil
 
 function apply_engine_heat(cool, cold_zombies)
@@ -165,7 +165,7 @@ function apply_engine_heat(cool, cold_zombies)
 	engine_heat = id
 	local con = get_console()
 	con:execute("heat_vision_cooldown " .. (cool > 0 and 1 or 0))
-	if cool > 0 then con:execute("heat_vision_cooldown_time " .. cool * 1000) end	-- en ms
+	if cool > 0 then con:execute("heat_vision_cooldown_time " .. cool * 1000) end	-- in ms
 	con:execute("heat_vision_zombie_cold " .. (cold_zombies and 1 or 0))
 end
 

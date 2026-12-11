@@ -1,42 +1,42 @@
 -----------------------------------------------------------------------------
---		BetterBeefsNVG - FASE 3: estado de la lente
---		Lluvia y vaho sobre la optica, y desgaste de cada NVG.
+--		BetterBeefsNVG - lens state
+--		Rain and fogging on the optics, and wear of each NVG.
 --
---		z_beefs_nvgs llama a update() cada 200 ms con la NVG encendida y lee
---		get_packed() al enviar los parametros al shader.
+--		z_beefs_nvgs calls update() every 200 ms while the NVG is on and reads
+--		get_packed() when sending the parameters to the shader.
 -----------------------------------------------------------------------------
 
--- Opciones del MCM
+-- MCM options
 local rain_on, fog_on = true, true
-local strength = 0.8			-- intensidad de gotas y vaho (0.1-1)
-local wear_rate = 1.0			-- velocidad de desgaste (0 = sin desgaste)
+local strength = 0.8			-- raindrop and fogging intensity (0.1-1)
+local wear_rate = 1.0			-- wear speed (0 = no wear)
 
--- Estado (0-1)
+-- State (0-1)
 local rain, fog = 0, 0
-local fog_pulse = 0				-- vaho al entrar a cubierto viniendo del frio
+local fog_pulse = 0				-- fogging when going under cover from the cold
 local pulse_ready_tg = 0
-local outdoors = nil			-- true/false, nil = todavia no se sabe
-local wear = {}					-- [id de la NVG] = desgaste 0-1
+local outdoors = nil			-- true/false, nil = not known yet
+local wear = {}					-- [NVG id] = wear 0-1
 local last_tg = nil
 local last_hit_tg = 0
 
--- Vista previa desde el MCM
-local PREVIEW_TIME = 30			-- segundos de juego con las NVG puestas
+-- Preview from MCM
+local PREVIEW_TIME = 30			-- seconds of play time with the NVG on
 local preview, preview_left = 0, 0
-local preview_shown = false		-- ya se ha visto con las NVG puestas
+local preview_shown = false		-- already seen with the NVG on
 
--- Ultimos valores enviados al shader (0-99)
+-- Last values sent to the shader (0-99)
 local q_rain, q_fog, q_wear = 0, 0, 0
 
--- Desgaste por suceso
+-- Wear per event
 local WEAR_EXPLOSION = 0.025
 local WEAR_HEAD_HIT = 0.02
 local WEAR_SHOT = 0.0001
-local WEAR_SUN_TIME = 4 * 3600	-- segundos reales encendida a pleno sol para gastarla del todo
+local WEAR_SUN_TIME = 4 * 3600	-- real seconds turned on in full sunlight to wear it out completely
 
--- Piezas que consume el mantenimiento
+-- Parts used up by servicing
 local SERVICE_PARTS = { "prt_i_transistors", "prt_i_capacitors", "prt_i_resistors" }
-local SERVICE_MIN = 0.05		-- por debajo de este desgaste no hace falta
+local SERVICE_MIN = 0.05		-- below this wear, servicing is not needed
 
 local function clamp01(v)
 	return math.max(0, math.min(1, v))
@@ -64,34 +64,34 @@ local function nvg_on()
 	return item_device and item_device.nv_state
 end
 
--- La opcion del MCM se queda marcada mientras dura la vista previa: si volviera a "No" en
--- el acto, elegir "No" no seria un cambio y el MCM no avisaria para apagarla
+-- The MCM option stays selected for as long as the preview lasts: if it went back to "No" right
+-- away, picking "No" would not be a change and MCM would not report it to stop the preview
 local function stop_preview()
 	preview, preview_left, preview_shown = 0, 0, false
 	if z_beefs_nvgs_mcm then z_beefs_nvgs_mcm.set_config("nvg_lens_preview_mcm", 0) end
 end
 
 -----------------------------------------------------------------------------
---		Interfaz con z_beefs_nvgs
+--		Interface with z_beefs_nvgs
 -----------------------------------------------------------------------------
 
--- Al encender: lente limpia (al subirlas y bajarlas se les quita el agua)
+-- When turning on: clean lens (flipping the NVG up and down shakes the water off)
 function on_nvg_enabled()
 	rain, fog, fog_pulse = 0, 0, 0
 	last_tg = nil
 end
 
--- Con las NVG quitadas: se acaba la vista previa, si ya se estaba viendo
+-- With the NVG off: ends the preview, if it was already being shown
 function on_nvg_off()
 	if preview_shown then stop_preview() end
 end
 
--- Fogonazo propio
+-- Muzzle flash of your own weapon
 function on_shot()
 	add_wear(WEAR_SHOT)
 end
 
--- gotas, vaho y desgaste cuantizados a 0-99
+-- raindrops, fogging and wear quantized to 0-99
 function get_packed()
 	return q_rain, q_fog, q_wear
 end
@@ -116,7 +116,7 @@ local function quantize()
 	return changed
 end
 
--- Devuelve true si hay que reenviar los parametros al shader
+-- Returns true if the parameters must be sent to the shader again
 function update()
 	if not db.actor then return false end
 	local tg = time_global()
@@ -124,19 +124,19 @@ function update()
 	last_tg = tg
 
 	local factor = level.rain_factor() or 0
-	local hemi = level.rain_hemi and level.rain_hemi() or 1	-- cielo visible: ~0 bajo techo
+	local hemi = level.rain_hemi and level.rain_hemi() or 1	-- visible sky: ~0 under a roof
 	local hour = level.get_time_hours()
 
-	-- Dentro o fuera, con margen para que no oscile en un porche
+	-- Indoors or outdoors, with a margin so it does not flicker on a porch
 	local was_out = outdoors
 	if hemi > 0.20 then outdoors = true
 	elseif hemi < 0.10 then outdoors = false end
 
-	-- GOTAS
+	-- RAINDROPS
 	local wet = outdoors and factor > 0.05
 	rain = approach(rain, wet and clamp01(0.25 + factor * 0.9) or 0, dt / 10, dt / 15)
 
-	-- VAHO: al quedarte sin aliento, o al entrar a cubierto con frio o lluvia
+	-- FOGGING: when out of breath, or when going under cover in cold or rain
 	if was_out and outdoors == false and tg > pulse_ready_tg
 		and (factor > 0.1 or hour < 7 or hour >= 21) then
 		fog_pulse = 0.7
@@ -146,7 +146,7 @@ function update()
 	fog = approach(fog, math.max(breath, fog_pulse), dt / 5, dt / 9)
 	fog_pulse = math.max(0, fog_pulse - dt / 25)
 
-	-- DESGASTE: los tubos sufren con la luz del dia
+	-- WEAR: daylight damages the tubes
 	if outdoors and hour >= 8 and hour < 19 and factor < 0.3 then
 		add_wear(dt / WEAR_SUN_TIME)
 	end
@@ -161,7 +161,7 @@ function update()
 end
 
 -----------------------------------------------------------------------------
---		Golpes
+--		Hits
 -----------------------------------------------------------------------------
 
 function actor_on_before_hit(shit, bone_id, flags)
@@ -179,7 +179,7 @@ function actor_on_before_hit(shit, bone_id, flags)
 end
 
 -----------------------------------------------------------------------------
---		Mantenimiento: clic derecho sobre la NVG en el inventario
+--		Servicing: right-click the NVG in the inventory
 -----------------------------------------------------------------------------
 
 local function service_needed(obj)
@@ -221,7 +221,7 @@ local function service_action(obj)
 end
 
 -----------------------------------------------------------------------------
---		Registro
+--		Registration
 -----------------------------------------------------------------------------
 
 local function cfg(key, default)
@@ -236,7 +236,7 @@ function on_option_change()
 	strength = cfg("nvg_lens_fx_strength_mcm", 0.8)
 	wear_rate = cfg("nvg_wear_rate_mcm", 1.0)
 	local p = math.floor(cfg("nvg_lens_preview_mcm", 0) + 0.5)
-	-- Solo si ha cambiado: tocar otra opcion no reinicia la cuenta
+	-- Only if it changed: editing another option does not restart the countdown
 	if p ~= preview then
 		preview, preview_left, preview_shown = p, PREVIEW_TIME, false
 	end
@@ -265,7 +265,7 @@ function on_game_start()
 	if custom_functor_autoinject and custom_functor_autoinject.add_functor then
 		custom_functor_autoinject.add_functor("bnvg_service", service_needed, service_name, nil, service_action)
 	end
-	-- Si se salio del juego con una vista previa a medias, la opcion sigue marcada
+	-- If the game was closed during a preview, the option is still selected
 	if cfg("nvg_lens_preview_mcm", 0) > 0 then stop_preview() end
 	on_option_change()
 end

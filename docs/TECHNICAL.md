@@ -1,6 +1,6 @@
 # Technical documentation
 
-For anyone who wants to modify the mod. Paths are relative to `gamedata/`. Some code comments are in Spanish.
+For anyone who wants to modify the mod. Paths are relative to `gamedata/`.
 
 ## Scripts
 

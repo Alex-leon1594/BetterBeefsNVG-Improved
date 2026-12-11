@@ -7,7 +7,7 @@ local defaults = {
 	["nvg_brightness_steps_mcm"] = 4,
 	-- Brightness cycling mode: 0=ping-pong, 1=wrap-around
 	["nvg_brightness_cycle_mcm"] = 0,
-	-- Escala de brillo: true = logaritmica (pasos uniformes a la vista), false = lineal (original)
+	-- Brightness scale: true = logarithmic (steps look even to the eye), false = linear (original)
 	["nvg_gain_log_mcm"] = true,
 	-- Washout threshold per generation (0.05-0.50, step 0.05)
 	["nvg_gen1_washout_thresh_mcm"] = 0.20,
@@ -15,7 +15,7 @@ local defaults = {
 	["nvg_gen3_washout_thresh_mcm"] = 0.10,
 	-- Backward compat: old single key (used by older FDDA patches)
 	["nvg_washout_thresh_mcm"] = 0.10,
-	["nvg_view_through_scope_mcm"] = true,  -- igual que el def del MCM
+	["nvg_view_through_scope_mcm"] = true,  -- same as the MCM default
 	["nvg_stays_pda_mcm"] = true,
 	["shader_scope_compat"] = false,
 	["nvg_gen1_tubes_mcm"] = 1.0,
@@ -58,22 +58,22 @@ local defaults = {
 	["nvg_gen1_image_blur_mcm"] = 0.5,
 	["nvg_gen2_image_blur_mcm"] = 0.0,
 	["nvg_gen3_image_blur_mcm"] = 0.0,
-	-- Fase 1: bateria baja, indicador de ganancia y sonidos
+	-- Low battery, gain indicator and sounds
 	["nvg_battery_fx_mcm"] = true,
 	["nvg_battery_fx_threshold_mcm"] = 0.20,
 	["nvg_gain_hud_mcm"] = true,
 	["nvg_sound_fx_mcm"] = true,
 	["nvg_whine_volume_mcm"] = 0.5,
-	-- Bateria en pantalla y deslumbramiento
+	-- On-screen battery and dazzle
 	["nvg_battery_hud_mcm"] = 1,
 	["nvg_dazzle_mcm"] = true,
-	-- Fase 3: lluvia, vaho y desgaste
+	-- Rain, fogging and wear
 	["nvg_rain_fx_mcm"] = true,
 	["nvg_fog_fx_mcm"] = true,
 	["nvg_lens_fx_strength_mcm"] = 0.8,
 	["nvg_wear_rate_mcm"] = 1.0,
 	["nvg_lens_preview_mcm"] = 0,
-	-- Fase 4: iluminador infrarrojo y fusion termica
+	-- Infrared illuminator and thermal fusion
 	["nvg_ir_key_mcm"] = DIK_keys.DIK_X,
 	["nvg_ir_mod_mcm"] = 0,
 	["nvg_ir_strength_mcm"] = 0.7,
@@ -108,7 +108,7 @@ function set_config(key, value)
     if ui_mcm then ui_mcm.set("beef_nvg/"..key, value) end
 end
 
--- Cambia una opcion sin guardar en disco; save_config lo hace al terminar
+-- Changes an option without writing to disk; save_config does that at the end
 function store_config(key, value)
     if ui_mcm then axr_main.config:w_value("mcm", "beef_nvg/"..key, value) end
 end

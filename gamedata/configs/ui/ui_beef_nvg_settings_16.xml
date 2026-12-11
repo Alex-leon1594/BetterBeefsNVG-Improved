@@ -1,5 +1,5 @@
 <w>
-	<!-- Menu de BetterBeefsNVG (Mayus + M). Panel de 600x740 px a 1440p; el contenido lo coloca z_beefs_nvgs_ui.script -->
+	<!-- BetterBeefsNVG menu (Shift + M). 600x740 px panel at 1440p; its contents are placed by z_beefs_nvgs_ui.script -->
 	<menu x="760" y="186.667" width="240" height="394.667" stretch="1">
 		<texture r="8" g="11" b="10" a="225">ui_beef_nvg_white</texture>
 	</menu>
