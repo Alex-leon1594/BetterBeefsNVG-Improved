@@ -1,0 +1,31 @@
+<w>
+	<file name="ui\ui_beef_nvg_white">
+		<texture id="ui_beef_nvg_white" x="0" y="0" width="8" height="8"/>
+	</file>
+	<file name="ui\ui_beef_nvg_battery">
+		<texture id="ui_beef_nvg_bat_frame" x="2" y="2" width="52" height="100"/>
+		<texture id="ui_beef_nvg_bat_seg" x="60" y="2" width="36" height="16"/>
+		<texture id="ui_beef_nvg_bat_panel" x="104" y="2" width="108" height="168"/>
+		<texture id="ui_beef_nvg_bat_d0" x="2" y="176" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d1" x="23" y="176" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d2" x="44" y="176" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d3" x="65" y="176" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d4" x="86" y="176" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d5" x="107" y="176" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d6" x="128" y="176" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d7" x="149" y="176" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d8" x="2" y="212" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_d9" x="23" y="212" width="18" height="32"/>
+		<texture id="ui_beef_nvg_bat_pct" x="44" y="212" width="18" height="32"/>
+	</file>
+	<file name="ui\ui_beef_nvg_menu">
+		<texture id="ui_beef_nvg_btn_e" x="4" y="4" width="8" height="8"/>
+		<texture id="ui_beef_nvg_btn_h" x="20" y="4" width="8" height="8"/>
+		<texture id="ui_beef_nvg_btn_t" x="36" y="4" width="8" height="8"/>
+		<texture id="ui_beef_nvg_btn_d" x="52" y="4" width="8" height="8"/>
+		<texture id="ui_beef_nvg_clear_e" x="68" y="4" width="8" height="8"/>
+		<texture id="ui_beef_nvg_clear_h" x="84" y="4" width="8" height="8"/>
+		<texture id="ui_beef_nvg_clear_t" x="100" y="4" width="8" height="8"/>
+		<texture id="ui_beef_nvg_clear_d" x="116" y="4" width="8" height="8"/>
+	</file>
+</w>

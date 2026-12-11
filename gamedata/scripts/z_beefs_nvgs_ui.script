@@ -1,0 +1,469 @@
+-----------------------------------------------------------------------------
+--		BetterBeefsNVG - menu dentro del juego (Mayus + M)
+--
+--		Cada fila lee y escribe una opcion del MCM y se ve al momento. Las medidas
+--		estan en pixeles a 1440p; los XML (ui_beef_nvg_settings*.xml) las pasan a
+--		las unidades de cada proporcion de pantalla.
+-----------------------------------------------------------------------------
+
+local GUI = nil
+local last_page = 1
+local gen = 1						-- generacion de la NVG puesta
+
+local PANEL_W, PANEL_H = 600, 740
+local ROW_H = 44
+local SAVE_DELAY = 500				-- ms sin cambios antes de guardar en disco
+
+local WHITE = GetARGB(255, 226, 230, 228)
+local GREY = GetARGB(255, 158, 166, 162)
+local DARK = GetARGB(255, 10, 14, 12)
+
+-----------------------------------------------------------------------------
+--		Opciones
+-----------------------------------------------------------------------------
+
+-- "genN" en el nombre de la opcion se cambia por la generacion puesta
+local function full_key(key)
+	return (key:gsub("genN", "gen" .. gen))
+end
+
+local function get(key)
+	return z_beefs_nvgs_mcm.get_config(full_key(key))
+end
+
+local dirty_tg = nil				-- momento del ultimo cambio sin guardar
+
+local function store(key, value)
+	z_beefs_nvgs_mcm.store_config(full_key(key), value)
+	dirty_tg = time_global()
+end
+
+local function apply()
+	z_beefs_nvgs.on_option_change()
+	z_beefs_nvgs_lens.on_option_change()
+	z_beefs_nvgs_ir.on_option_change()
+end
+
+local function flush()
+	if dirty_tg then
+		dirty_tg = nil
+		z_beefs_nvgs_mcm.save_config()
+	end
+end
+
+-- zero: texto que sustituye al 0
+local function slider(label, key, min, max, step, fmt, desc, zero)
+	return { kind = "slider", label = label, desc = desc or ("ui_mcm_beef_nvg_" .. key .. "_desc"), min = min, max = max, step = step, fmt = fmt, zero = zero,
+		get = function() return get(key) end,
+		set = function(v) store(key, v) end,
+		reset = function() store(key, z_beefs_nvgs_mcm.get_default(full_key(key))) end }
+end
+
+local function check(label, key)
+	return { kind = "toggle", label = label, desc = "ui_mcm_beef_nvg_" .. key .. "_desc",
+		state = function() return get(key) and true or false end,
+		flip = function() store(key, not get(key)); apply() end,
+		reset = function() store(key, z_beefs_nvgs_mcm.get_default(full_key(key))) end }
+end
+
+-- options: { {valor, texto}, ... }
+local function list(label, key, options, desc)
+	local function index()
+		local v, best, dist = tonumber(get(key)) or 0, 1, math.huge
+		for i, o in ipairs(options) do
+			local d = math.abs(o[1] - v)
+			if d < dist then best, dist = i, d end
+		end
+		return best
+	end
+	return { kind = "cycle", label = label, desc = desc or ("ui_mcm_beef_nvg_" .. key .. "_desc"),
+		text = function() return game.translate_string(options[index()][2]) end,
+		move = function(dir) store(key, options[(index() - 1 + dir) % #options + 1][1]); apply() end,
+		reset = function() store(key, z_beefs_nvgs_mcm.get_default(full_key(key))) end }
+end
+
+-- Color: si hay un preset elegido, las barras muestran sus componentes
+local CHANNELS = { "r", "g", "b" }
+
+local function color_preset()
+	return math.floor((tonumber(get("nvg_genN_color_preset_mcm")) or 0) + 0.5)
+end
+
+local function color_now()
+	local p = z_beefs_nvgs.get_color_preset(color_preset())
+	if p then return { p[1], p[2], p[3] } end
+	local c = {}
+	for i, ch in ipairs(CHANNELS) do c[i] = get("nvg_genN_color_" .. ch .. "_mcm") or 0 end
+	return c
+end
+
+local function channel(i, label)
+	return { kind = "slider", label = label, desc = "st_bnvg_ui_color_desc", min = 0, max = 1, step = 0.05, fmt = "%.2f",
+		get = function() return color_now()[i] end,
+		set = function(v)
+			local c = color_now()
+			c[i] = v
+			for j, ch in ipairs(CHANNELS) do store("nvg_genN_color_" .. ch .. "_mcm", c[j]) end
+			store("nvg_genN_color_preset_mcm", 0)
+		end }
+end
+
+local PAGES = {
+	{ id = "image", rows = {
+		{ kind = "cycle", label = "brightness", desc = "st_bnvg_ui_brightness_desc",
+			text = function() local s = z_beefs_nvgs.get_ui_state(); return s and string.format("%d / %d", s.step, s.steps) or "" end,
+			move = function(dir) local s = z_beefs_nvgs.get_ui_state(); if s then z_beefs_nvgs.set_brightness_step(s.step + dir) end end },
+		slider("whiteout", "nvg_genN_washout_thresh_mcm", 0.05, 0.50, 0.05, "%.2f"),
+		slider("bloom", "nvg_genN_bloom_mcm", 0, 1, 0.1, "%.1f"),
+		slider("bloom_sat", "nvg_genN_halo_mcm", 0, 1, 0.1, "%.1f"),
+		slider("image_blur", "nvg_genN_image_blur_mcm", 0, 1, 0.1, "%.1f"),
+		slider("near_blur", "nvg_genN_near_blur_mcm", 0, 1, 0.05, "%.2f"),
+		slider("near_range", "nvg_genN_near_blur_range_mcm", 1, 9, 1, "%d m"),
+	} },
+	{ id = "view", rows = {
+		list("tubes", "nvg_genN_tubes_mcm", { {1.0, "st_bnvg_ui_tubes_1"}, {1.1, "st_bnvg_ui_tubes_1l"}, {1.2, "st_bnvg_ui_tubes_1r"},
+			{2.0, "st_bnvg_ui_tubes_2"}, {4.0, "st_bnvg_ui_tubes_4"}, {4.1, "st_bnvg_ui_tubes_4c"} }),
+		list("around", "nvg_genN_mode_mcm", { {0, "st_bnvg_ui_around_blur"}, {1, "st_bnvg_ui_around_black"}, {3, "st_bnvg_ui_around_clear"} }, "st_bnvg_ui_around_desc"),
+		{ kind = "swatches", label = "color", desc = "st_bnvg_ui_color_desc",
+			reset = function()
+				store("nvg_genN_color_preset_mcm", z_beefs_nvgs_mcm.get_default(full_key("nvg_genN_color_preset_mcm")))
+			end },
+		channel(1, "red"), channel(2, "green"), channel(3, "blue"),
+	} },
+	{ id = "ir", rows = {
+		{ kind = "toggle", label = "ir", desc = "ui_mcm_beef_nvg_nvg_ir_key_mcm_desc",
+			state = function() return z_beefs_nvgs_ir.ir_state() end,
+			flip = function() z_beefs_nvgs_ir.toggle_ir() end },
+		slider("ir_power", "nvg_ir_strength_mcm", 0.1, 1, 0.1, "%.1f"),
+		{ kind = "toggle", label = "thermal", desc = "ui_mcm_beef_nvg_nvg_thermal_key_mcm_desc",
+			state = function() return z_beefs_nvgs_ir.thermal_state() end,
+			flip = function() z_beefs_nvgs_ir.toggle_thermal() end },
+		list("th_style", "nvg_thermal_style_mcm", { {0, "ui_mcm_lst_thermal_outline"}, {1, "ui_mcm_lst_thermal_fill"}, {2, "ui_mcm_lst_thermal_both"} }),
+		list("th_color", "nvg_thermal_color_mcm", { {0, "ui_mcm_lst_thermal_orange"}, {1, "ui_mcm_lst_thermal_white"}, {2, "ui_mcm_lst_thermal_red"}, {3, "ui_mcm_lst_thermal_iron"} }, "st_bnvg_ui_th_color_desc"),
+		check("th_fire", "nvg_thermal_fire_mcm"),
+		slider("th_cool", "nvg_thermal_cool_mcm", 0, 300, 15, "%d s", nil, "st_bnvg_ui_never"),
+		check("th_zombie", "nvg_thermal_zombie_mcm"),
+		list("th_gen", "nvg_thermal_gen_mcm", { {3, "ui_mcm_lst_thermal_gen3"}, {2, "ui_mcm_lst_thermal_gen2"}, {1, "ui_mcm_lst_thermal_gen1"}, {4, "ui_mcm_lst_thermal_none"} }),
+		slider("drain", "nvg_ir_drain_mcm", 0, 3, 0.1, "x%.1f"),
+	} },
+	{ id = "lens", rows = {
+		check("rain", "nvg_rain_fx_mcm"),
+		check("fog", "nvg_fog_fx_mcm"),
+		slider("lens_power", "nvg_lens_fx_strength_mcm", 0.1, 1, 0.1, "%.1f"),
+		slider("wear", "nvg_wear_rate_mcm", 0, 3, 0.1, "x%.1f"),
+		list("preview", "nvg_lens_preview_mcm", { {0, "ui_mcm_lst_lens_preview_off"}, {1, "ui_mcm_lst_lens_preview_rain"}, {2, "ui_mcm_lst_lens_preview_fog"}, {3, "ui_mcm_lst_lens_preview_wear"}, {4, "ui_mcm_lst_lens_preview_all"} }, "st_bnvg_ui_preview_desc"),
+		check("dazzle", "nvg_dazzle_mcm"),
+		check("bat_fx", "nvg_battery_fx_mcm"),
+		list("bat_hud", "nvg_battery_hud_mcm", { {0, "ui_mcm_lst_battery_hud_off"}, {1, "ui_mcm_lst_battery_hud_always"}, {2, "ui_mcm_lst_battery_hud_low"} }),
+	} },
+}
+
+-- Paso de la barra en el que cae un valor
+local function to_step(row, v)
+	local top = math.floor((row.max - row.min) / row.step + 0.5)
+	return math.max(0, math.min(top, math.floor(((tonumber(v) or row.min) - row.min) / row.step + 0.5)))
+end
+
+local function from_step(row, k)
+	return math.floor((row.min + k * row.step) * 100 + 0.5) / 100
+end
+
+-- Color del fosforo, aclarado para que se lea sobre fondo oscuro
+local function accent_rgb()
+	local c = color_now()
+	local m = math.max(c[1], c[2], c[3], 0.01)
+	local function f(v) return math.floor((v / m * 0.75 + 0.25) * 235) end
+	return f(c[1]), f(c[2]), f(c[3])
+end
+
+-----------------------------------------------------------------------------
+--		Ventana
+-----------------------------------------------------------------------------
+
+class "NVGSettingsDialog" (CUIScriptWnd)
+
+function NVGSettingsDialog:__init() super()
+	self:InitControls()
+end
+
+function NVGSettingsDialog:__finalize()
+	GUI = nil
+end
+
+function NVGSettingsDialog:Place(wnd, x, y, w, h)
+	wnd:SetWndPos(vector2():set(x * self.ux, y * self.uy))
+	if w then wnd:SetWndSize(vector2():set(w * self.ux, h * self.uy)) end
+	return wnd
+end
+
+function NVGSettingsDialog:Fill(parent, x, y, w, h, color)
+	local s = self:Place(self.xml:InitStatic("fill", parent), x, y, w, h)
+	s:SetTextureColor(color)
+	return s
+end
+
+-- Los textos llevan su tamano en el XML
+function NVGSettingsDialog:Text(node, parent, x, y, text, color)
+	local s = self:Place(self.xml:InitStatic(node, parent), x, y)
+	local t = s:TextControl()
+	t:SetText(text or "")
+	t:SetTextColor(color or WHITE)
+	return s
+end
+
+function NVGSettingsDialog:Button(node, parent, x, y, func)
+	local b = self:Place(self.xml:Init3tButton(node, parent), x, y)
+	self.btn_count = (self.btn_count or 0) + 1
+	local id = "bnvg_btn_" .. self.btn_count
+	self:Register(b, id)
+	self:AddCallback(id, ui_events.BUTTON_CLICKED, func, self)
+	return b
+end
+
+function NVGSettingsDialog:InitControls()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self:SetAutoDelete(true)
+
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_beef_nvg_settings.xml")
+	self.xml = xml
+	local T = function(id) return game.translate_string("st_bnvg_ui_" .. id) end
+
+	self.back = xml:InitStatic("menu", self)
+	self.ux, self.uy = self.back:GetWidth() / PANEL_W, self.back:GetHeight() / PANEL_H
+
+	self.stripe = self:Fill(self.back, 0, 0, PANEL_W, 4, WHITE)
+	self:Text("t_title", self.back, 24, 18, T("title"))
+	self.gen_label = self:Text("t_gen", self.back, 396, 18)
+	self:Fill(self.back, 24, 98, PANEL_W - 48, 1, GetARGB(70, 255, 255, 255))
+	self:Fill(self.back, 24, 574, PANEL_W - 48, 1, GetARGB(70, 255, 255, 255))
+	self.desc = self:Text("t_desc", self.back, 24, 586, "", GREY)
+
+	-- Pestanas
+	self.pages = {}
+	local tab_w = (PANEL_W - 48) / #PAGES
+	for i, def in ipairs(PAGES) do
+		local x = 24 + (i - 1) * tab_w
+		local page = { def = def }
+		self:Button("b_tab", self.back, x, 58, function(dlg) dlg:SetPage(i) end)
+		page.tab = self:Text("t_tab", self.back, x, 58, T("tab_" .. def.id))
+		page.line = self:Fill(self.back, x, 95, tab_w, 4, WHITE)
+		page.wnd = self:Place(xml:InitStatic("page", self.back), 0, 110)
+		self.pages[i] = page
+	end
+
+	self.rows = {}
+	for i, page in ipairs(self.pages) do
+		self.rows[i] = {}
+		for n, def in ipairs(page.def.rows) do
+			self.rows[i][n] = self:InitRow(page.wnd, def, (n - 1) * ROW_H, T)
+		end
+	end
+
+	self:Button("b_action", self.back, 24, 684, self.ResetPage)
+	self:Text("t_action", self.back, 24, 684, T("reset"))
+	self:Button("b_action", self.back, 306, 684, self.Close)
+	self:Text("t_action", self.back, 306, 684, T("close"))
+end
+
+function NVGSettingsDialog:InitRow(parent, def, y, T)
+	local row = { def = def }
+	row.bg = self:Fill(parent, 12, y, PANEL_W - 24, ROW_H, GetARGB(0, 255, 255, 255))
+	row.label = self:Text("t_label", parent, 24, y + 6, T(def.label))
+
+	if def.kind == "slider" then
+		row.track = self:Place(self.xml:InitTrackBar("track", parent), 236, y + 7)
+		row.track:SetOptFBounds(def.min, def.max)
+		row.track:SetStep(def.step)
+		row.value = self:Text("t_num", parent, 496, y + 6)
+
+	elseif def.kind == "cycle" then
+		self:Button("b_arrow", parent, 236, y + 6, function() def.move(-1) end)
+		self:Text("t_arrow", parent, 236, y + 6, "<")
+		self:Button("b_value", parent, 274, y + 6, function() def.move(1) end)
+		row.value = self:Text("t_value", parent, 274, y + 6)
+		self:Button("b_arrow", parent, 540, y + 6, function() def.move(1) end)
+		self:Text("t_arrow", parent, 540, y + 6, ">")
+
+	elseif def.kind == "toggle" then
+		row.pill = self:Fill(parent, 466, y + 6, 110, 32, WHITE)
+		self:Button("b_toggle", parent, 466, y + 6, def.flip)
+		row.value = self:Text("t_toggle", parent, 466, y + 6)
+
+	elseif def.kind == "swatches" then
+		row.swatches = {}
+		for p = 1, 9 do
+			local x = 236 + (p - 1) * 38
+			local frame = self:Fill(parent, x, y + 6, 34, 32, WHITE)
+			local c = z_beefs_nvgs.get_color_preset(p)
+			self:Fill(parent, x + 3, y + 9, 28, 26, GetARGB(255, math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255)))
+			self:Button("b_swatch", parent, x, y + 6, function()
+				store("nvg_genN_color_preset_mcm", p)
+				apply()
+			end)
+			row.swatches[p] = frame
+		end
+	end
+	return row
+end
+
+function NVGSettingsDialog:SetPage(n)
+	last_page = n
+	for i, page in ipairs(self.pages) do
+		page.wnd:Show(i == n)
+		page.line:Show(i == n)
+		page.tab:TextControl():SetTextColor(i == n and WHITE or GREY)
+	end
+	self.desc:TextControl():SetText("")
+	self.hover = nil
+	self:Refresh(true)
+end
+
+function NVGSettingsDialog:ResetPage()
+	for _, row in ipairs(self.rows[last_page]) do
+		if row.def.reset then row.def.reset() end
+	end
+	apply()
+	self:Refresh(true)
+end
+
+local function set_text(row, text)
+	if row.shown ~= text then
+		row.shown = text
+		row.value:TextControl():SetText(text)
+	end
+end
+
+-- Pone en la pagina abierta lo que hay en el MCM; con force = false, ademas, recoge lo que
+-- se haya movido con el raton
+function NVGSettingsDialog:Refresh(force)
+	local ar, ag, ab = accent_rgb()
+	local accent = GetARGB(255, ar, ag, ab)
+	self.stripe:SetTextureColor(accent)
+	self.gen_label:TextControl():SetTextColor(accent)
+	self.pages[last_page].line:SetTextureColor(accent)
+
+	local changed = false
+	for _, row in ipairs(self.rows[last_page]) do
+		local def = row.def
+		if def.kind == "slider" then
+			local moved = to_step(def, row.track:GetFValue())
+			if not force and moved ~= row.step then
+				row.step = moved
+				def.set(from_step(def, moved))
+				changed = true
+			else
+				local k = to_step(def, def.get())
+				if force or k ~= row.step then
+					row.step = k
+					row.track:SetFValue(from_step(def, k))
+				end
+			end
+			local v = from_step(def, row.step)
+			set_text(row, (v == 0 and def.zero) and game.translate_string(def.zero) or string.format(def.fmt, v))
+
+		elseif def.kind == "cycle" then
+			set_text(row, def.text())
+
+		elseif def.kind == "toggle" then
+			local on = def.state()
+			row.pill:SetTextureColor(on and accent or GetARGB(255, 44, 50, 48))
+			row.value:TextControl():SetTextColor(on and DARK or GREY)
+			set_text(row, game.translate_string(on == nil and "st_bnvg_ui_na" or (on and "st_bnvg_ui_on" or "st_bnvg_ui_off")))
+
+		elseif def.kind == "swatches" then
+			local p = color_preset()
+			for i, frame in ipairs(row.swatches) do
+				frame:SetTextureColor(i == p and WHITE or GetARGB(0, 255, 255, 255))
+			end
+		end
+	end
+	if changed then apply() end
+end
+
+-- Fila bajo el raton: se aclara y su explicacion sale abajo
+function NVGSettingsDialog:UpdateHover()
+	for _, row in ipairs(self.rows[last_page]) do
+		local over = row.bg:IsCursorOverWindow()
+		row.bg:SetTextureColor(GetARGB(over and 22 or 0, 255, 255, 255))
+		if over and self.hover ~= row then
+			self.hover = row
+			self.desc:TextControl():SetText(game.translate_string(full_key(row.def.desc)))
+		end
+	end
+end
+
+function NVGSettingsDialog:UpdateGen()
+	local s = z_beefs_nvgs.get_ui_state()
+	if not s then return false end
+	if s.generation ~= self.gen_shown then
+		gen = s.generation
+		self.gen_shown = gen
+		self.gen_label:TextControl():SetText("GEN " .. gen)
+		self:Refresh(true)
+	end
+	return true
+end
+
+function NVGSettingsDialog:Open()
+	self.gen_shown = nil
+	if not self:UpdateGen() then return end
+	self:SetPage(last_page)
+	self:ShowDialog(true)
+	Register_UI("NVGSettingsDialog", "z_beefs_nvgs_ui")
+end
+
+function NVGSettingsDialog:Update()
+	CUIScriptWnd.Update(self)
+	if not self:IsShown() then return end
+	if not self:UpdateGen() then
+		self:Close()
+		return
+	end
+	self:Refresh(false)
+	self:UpdateHover()
+	if dirty_tg and time_global() - dirty_tg > SAVE_DELAY then flush() end
+end
+
+function NVGSettingsDialog:OnKeyboard(dik, keyboard_action)
+	local res = CUIScriptWnd.OnKeyboard(self, dik, keyboard_action)
+	if res == false and keyboard_action == ui_events.WINDOW_KEY_PRESSED then
+		if dik == DIK_keys.DIK_ESCAPE or dik == z_beefs_nvgs.nvg_config_key then
+			self:Close()
+		elseif dik == DIK_keys.DIK_TAB then
+			self:SetPage(last_page % #PAGES + 1)
+		end
+	end
+	return res
+end
+
+function NVGSettingsDialog:Close()
+	flush()
+	if self:IsShown() then
+		self:HideDialog()
+	end
+	Unregister_UI("NVGSettingsDialog")
+end
+
+function open_dialog()
+	if not (db.actor and item_device and item_device.nv_state) then
+		return
+	end
+
+	if GUI and GUI:IsShown() then
+		GUI:Close()
+		return
+	end
+	if not GUI then
+		GUI = NVGSettingsDialog()
+	end
+	GUI:Open()
+end
+
+local function on_screen_resolution_changed()
+	GUI = nil -- se recrea con las medidas de la nueva resolucion
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_screen_resolution_changed", on_screen_resolution_changed)
+end

@@ -1,0 +1,1281 @@
+-----------------------------------------------------------------------------
+--		
+-----------------------------------------------------------------------------
+
+-- Beef NVG MCM values
+local nvg_gain_max = 2.0				-- max value for nvg gain (brightness)
+local nvg_gain_min = 0.5				-- min value for nvg gain (brightness)
+local nvg_washout_thresh = 0.2			-- used to calculate washout effect on light sources (active value)
+local nvg_washout_thresh_gen1 = 0.2
+local nvg_washout_thresh_gen2 = 0.1
+local nvg_washout_thresh_gen3 = 0.1
+local nvg_view_through_scope = false	-- can you keep your NVGs on when looking through scope?
+local nvg_gain_offset = 1.0				-- offset for nvg gain to accomodate for brighter/darker worlds
+-- FDDA: removed standalone gen-specific mode/tube locals; now stored in nv_eff table below
+local nvg_stays_pda = true				-- disable nvg on PDA?
+local shader_scope_compat = false 		-- compatibility with 2d shader scopes
+local nvg_radius = 0.5					-- Radius of circles
+
+-- In-game settings UI keybind (module-level so UI script can access it)
+nvg_config_key = DIK_keys.DIK_M
+
+-- Color settings per generation {r, g, b}
+local nvg_color_gen1 = {0.00, 0.75, 0.00}
+local nvg_color_gen2 = {0.35, 0.65, 0.50}
+local nvg_color_gen3 = {0.55, 0.75, 0.75}
+local nvg_color_current = {0.00, 0.75, 0.00}  -- active color (set on NVG activation)
+
+-- Near blur per generation (0.0 = no blur, 1.0 = max blur on close objects)
+local nvg_near_blur_gen1 = 0.80
+local nvg_near_blur_gen2 = 0.80
+local nvg_near_blur_gen3 = 0.80
+local nvg_near_blur_current = 0.80
+
+-- Near blur range per generation (meters)
+local nvg_near_blur_range_gen1 = 2
+local nvg_near_blur_range_gen2 = 2
+local nvg_near_blur_range_gen3 = 2
+local nvg_near_blur_range_current = 2
+
+-- Bloom strength per generation (0.0-1.0)
+local nvg_bloom_gen1 = 1.0
+local nvg_bloom_gen2 = 1.0
+local nvg_bloom_gen3 = 0.4
+local nvg_bloom_current = 1.0
+
+-- Halo intensity per generation (0.0-1.0, only visible on single/dual tubes)
+local nvg_halo_gen1 = 0.6
+local nvg_halo_gen2 = 0.6
+local nvg_halo_gen3 = 0.0
+local nvg_halo_current = 0.6
+
+-- Image blur per generation (0.0=sharp, 1.0=full half-res blur)
+local nvg_image_blur_gen1 = 0.0
+local nvg_image_blur_gen2 = 0.0
+local nvg_image_blur_gen3 = 0.0
+local nvg_image_blur_current = 0.0
+
+-- Color presets: maps preset index to {r, g, b}
+local color_presets = {
+	[0] = nil, -- Custom: use slider values
+	[1] = {0.75, 1.00, 0.60},  -- Soft Green
+	[2] = {0.50, 1.00, 0.40},  -- Hard Green
+	[3] = {0.30, 0.40, 0.50},  -- Blue-Grey
+	[4] = {0.30, 1.00, 1.00},  -- Cyan
+	[5] = {1.00, 1.00, 1.00},  -- White
+	[6] = {1.00, 0.70, 0.10},  -- Amber
+	[7] = {0.00, 0.75, 0.00},  -- Pure Green (Gen1 default)
+	[8] = {0.35, 0.65, 0.50},  -- Muted Teal (Gen2 default)
+	[9] = {0.55, 0.75, 0.75},  -- Pale Cyan (Gen3 default)
+}
+
+-- Variables
+local nvg_generation = 0		-- 1, 2, or 3
+local nvg_num_tubes = 0			-- 1, 2, or 4 tubes -- 11 for single offset left and 12 for single offset right
+local nvg_gain_current = 1		-- current gain setting
+local nvg_brightness_steps = 4	-- how many brightness levels (2-9)
+local nvg_brightness_step = 1	-- current step index (0-based)
+local nvg_brightness_direction = 1 -- +1 or -1 for ping-pong mode
+local nvg_brightness_wrap = false  -- true=wrap-around, false=ping-pong
+local nvg_ui_modifier = 1		-- modifier key for UI hotkey: 0=none, 1=shift, 2=ctrl, 3=alt
+local pending_nvg_restore = false -- flag for restoring NVG state after level transition
+local restore_retry_count = 0    -- retry counter for restore attempts
+local restore_max_retries = 20   -- max retries before giving up (~2 seconds at 0.1s interval)
+local vignette_amount = 0.05		-- standard vignette value
+local vignette_current = 1.0		-- current vignette value, for turn-on/ turn-off effect
+local vignette_speed = 1.4 -- how fast vignette changes
+local glitch_power = 0			-- how much 'glitch' to add to NVGs
+local nvg_mode = 0			-- overlay preset
+local crt_latch = false       -- latches crt effect on turn-on
+local flip_latch = false		-- latches flip down effect on turn-on
+-- FDDA: removed nv_eff = {} (replaced with structured table below)
+local flip_speed = 1.4			-- how fast to flip down
+local flip_down = 1			-- flip down value (1 all the way up, 100 all the way down)
+
+-- Fase 1: bateria baja, indicador de ganancia y sonidos
+local battery_fx_enabled = true		-- efectos de bateria baja (oscurece, parpadea, fundido al agotarse)
+local battery_fx_threshold = 0.20	-- carga (0-1) por debajo de la cual empiezan los efectos
+local battery_gain_factor = 1.0		-- multiplicador de ganancia aplicado por bateria baja
+local battery_glitch = 0			-- parpadeo por bateria baja (0-0.9)
+local shutdown_fade_active = false	-- fundido en curso al agotarse la bateria
+local shutdown_fade_start = 0
+local shutdown_fade_time = 1200		-- duracion del fundido (ms)
+local gain_hud_enabled = true		-- indicador de ganancia en pantalla
+local sound_fx_enabled = true		-- zumbido del tubo y clic con tono segun direccion
+local whine_volume = 0.5			-- volumen del zumbido (0-1)
+
+-- Deslumbramiento e indicador de bateria
+local battery_hud_mode = 1			-- indicador de bateria: 0 = no, 1 = siempre, 2 = solo con bateria baja
+local dazzle_enabled = true			-- destellos por tus disparos y explosiones que te alcanzan
+local dazzle_level = 0				-- 0-1, decae con el tiempo
+local last_upd_tg = nil
+local DAZZLE_TAU = { [1] = 0.35, [2] = 0.25, [3] = 0.15 }	-- recuperacion (s) por generacion
+local DAZZLE_SHOT = { [1] = 0.80, [2] = 0.60, [3] = 0.45 }	-- fogonazo propio por generacion
+
+-- Variables for turn-on animation
+local torch_anm_state = 0
+-- FDDA: removed torch_anm_start, torch_anm_time, mc_anm_time_1, torch_anm_sec, mc_anm_sec, snd_headlamp, hide_hand_speed
+
+
+-- Variables for on-weapon zoom (and shader scopes compat)
+local zoomed_in = false
+local tube_count_temp = 0
+--local vignette_temp = 0
+local radius_temp
+local scope_blur_temp = 0
+local shader_scope_flag = false
+local zoom = true
+
+-- Variables for PDA auto-turn-off functionality
+local disable_nvg = false
+local mcm_enable_nvg_animation = true  -- FDDA: added
+
+-- FDDA: replaced nv_eff = {} with structured table
+local nv_eff = {
+	["nightvision_1"] = {
+		nvg_generation = 1,
+		nvg_num_tubes = 1.0,
+		nvg_mode = 3.0
+	},
+	["nightvision_2"] = {
+		nvg_generation = 2,
+		nvg_num_tubes = 2.0,
+		nvg_mode = 0.0
+	},
+	["nightvision_3"] = {
+		nvg_generation = 3,
+		nvg_num_tubes = 4.0,
+		nvg_mode = 1.0
+	}
+}
+
+-- FDDA: removed local normal_fov
+-----------------------------------------------------------------------------
+--		
+-----------------------------------------------------------------------------
+
+-- Helper: resolve color for a generation from preset or custom sliders
+local function resolve_gen_color(gen_num)
+	local preset = z_beefs_nvgs_mcm.get_config("nvg_gen" .. gen_num .. "_color_preset_mcm")
+	preset = math.floor(preset + 0.5) -- round to nearest int
+	
+	if preset > 0 and color_presets[preset] then
+		return {color_presets[preset][1], color_presets[preset][2], color_presets[preset][3]}
+	else
+		-- Custom: read R/G/B sliders
+		local r = z_beefs_nvgs_mcm.get_config("nvg_gen" .. gen_num .. "_color_r_mcm") or 0.5
+		local g = z_beefs_nvgs_mcm.get_config("nvg_gen" .. gen_num .. "_color_g_mcm") or 1.0
+		local b = z_beefs_nvgs_mcm.get_config("nvg_gen" .. gen_num .. "_color_b_mcm") or 0.5
+		return {r, g, b}
+	end
+end
+
+-- Copia los ajustes de la generacion activa a los valores "current" que usa el shader
+local function apply_gen_settings()
+	if nvg_generation == 1 then
+		nvg_washout_thresh = nvg_washout_thresh_gen1; nvg_color_current = nvg_color_gen1
+		nvg_near_blur_current = nvg_near_blur_gen1; nvg_near_blur_range_current = nvg_near_blur_range_gen1
+		nvg_bloom_current = nvg_bloom_gen1; nvg_halo_current = nvg_halo_gen1; nvg_image_blur_current = nvg_image_blur_gen1
+	elseif nvg_generation == 2 then
+		nvg_washout_thresh = nvg_washout_thresh_gen2; nvg_color_current = nvg_color_gen2
+		nvg_near_blur_current = nvg_near_blur_gen2; nvg_near_blur_range_current = nvg_near_blur_range_gen2
+		nvg_bloom_current = nvg_bloom_gen2; nvg_halo_current = nvg_halo_gen2; nvg_image_blur_current = nvg_image_blur_gen2
+	elseif nvg_generation == 3 then
+		nvg_washout_thresh = nvg_washout_thresh_gen3; nvg_color_current = nvg_color_gen3
+		nvg_near_blur_current = nvg_near_blur_gen3; nvg_near_blur_range_current = nvg_near_blur_range_gen3
+		nvg_bloom_current = nvg_bloom_gen3; nvg_halo_current = nvg_halo_gen3; nvg_image_blur_current = nvg_image_blur_gen3
+	end
+end
+
+-- Ganancia de cada nivel de brillo. Escala logaritmica: cada paso multiplica el brillo
+-- por el mismo factor (0.5 -> 0.87 -> 1.5 -> 2.6), en vez de saltos lineales enormes al principio.
+local nvg_gain_log = true
+local function gain_for_step(step, steps)
+	local t = step / math.max(steps - 1, 1)
+	local lo, hi = math.max(nvg_gain_min, 0.05), math.max(nvg_gain_max, 0.05)
+	if nvg_gain_log and hi > lo then
+		return lo * (hi / lo) ^ t
+	end
+	return nvg_gain_min + t * (nvg_gain_max - nvg_gain_min)
+end
+
+-- FDDA: lectura protegida (no crashea si FDDA Redone no esta activo)
+local function read_fdda_anim_cfg()
+	if liz_fdda_redone_mcm and liz_fdda_redone_mcm.get_config and lam2 then
+		local v = liz_fdda_redone_mcm.get_config("nvg/enable")
+		if v ~= nil then return v end
+		return true
+	end
+	return false
+end
+
+-- FDDA: added on_game_load
+function on_game_load()
+	mcm_enable_nvg_animation = read_fdda_anim_cfg()
+end
+
+function on_option_change()
+		nvg_gain_max = z_beefs_nvgs_mcm.get_config("nvg_gain_max_mcm")
+		nvg_gain_min = z_beefs_nvgs_mcm.get_config("nvg_gain_min_mcm")
+		nvg_gain_offset = z_beefs_nvgs_mcm.get_config("nvg_gain_offset_mcm")
+		nvg_washout_thresh_gen1 = z_beefs_nvgs_mcm.get_config("nvg_gen1_washout_thresh_mcm") or 0.2
+		nvg_washout_thresh_gen2 = z_beefs_nvgs_mcm.get_config("nvg_gen2_washout_thresh_mcm") or 0.1
+		nvg_washout_thresh_gen3 = z_beefs_nvgs_mcm.get_config("nvg_gen3_washout_thresh_mcm") or 0.1
+		nvg_view_through_scope = z_beefs_nvgs_mcm.get_config("nvg_view_through_scope_mcm")
+		-- FDDA: changed from standalone locals to nv_eff table entries
+		nv_eff["nightvision_1"].nvg_num_tubes = z_beefs_nvgs_mcm.get_config("nvg_gen1_tubes_mcm")
+		nv_eff["nightvision_2"].nvg_num_tubes = z_beefs_nvgs_mcm.get_config("nvg_gen2_tubes_mcm")
+		nv_eff["nightvision_3"].nvg_num_tubes = z_beefs_nvgs_mcm.get_config("nvg_gen3_tubes_mcm")
+		nv_eff["nightvision_1"].nvg_mode = z_beefs_nvgs_mcm.get_config("nvg_gen1_mode_mcm")
+		nv_eff["nightvision_2"].nvg_mode = z_beefs_nvgs_mcm.get_config("nvg_gen2_mode_mcm")
+		nv_eff["nightvision_3"].nvg_mode = z_beefs_nvgs_mcm.get_config("nvg_gen3_mode_mcm")
+		nvg_stays_pda = z_beefs_nvgs_mcm.get_config("nvg_stays_pda_mcm")
+		shader_scope_compat = z_beefs_nvgs_mcm.get_config("shader_scope_compat")
+		nvg_config_key = z_beefs_nvgs_mcm.get_config("nvg_config_key_mcm") or nvg_config_key
+		nvg_brightness_steps = z_beefs_nvgs_mcm.get_config("nvg_brightness_steps_mcm") or 4
+		nvg_brightness_steps = math.max(2, math.floor(nvg_brightness_steps))
+		local brightness_cycle = z_beefs_nvgs_mcm.get_config("nvg_brightness_cycle_mcm") or 0
+		nvg_brightness_wrap = (brightness_cycle == 1)
+		battery_fx_enabled = z_beefs_nvgs_mcm.get_config("nvg_battery_fx_mcm")
+		if battery_fx_enabled == nil then battery_fx_enabled = true end
+		battery_fx_threshold = z_beefs_nvgs_mcm.get_config("nvg_battery_fx_threshold_mcm") or 0.20
+		gain_hud_enabled = z_beefs_nvgs_mcm.get_config("nvg_gain_hud_mcm")
+		if gain_hud_enabled == nil then gain_hud_enabled = true end
+		sound_fx_enabled = z_beefs_nvgs_mcm.get_config("nvg_sound_fx_mcm")
+		if sound_fx_enabled == nil then sound_fx_enabled = true end
+		whine_volume = z_beefs_nvgs_mcm.get_config("nvg_whine_volume_mcm") or 0.5
+		battery_hud_mode = z_beefs_nvgs_mcm.get_config("nvg_battery_hud_mcm") or 1
+		dazzle_enabled = z_beefs_nvgs_mcm.get_config("nvg_dazzle_mcm")
+		if dazzle_enabled == nil then dazzle_enabled = true end
+		nvg_gain_log = z_beefs_nvgs_mcm.get_config("nvg_gain_log_mcm")
+		if nvg_gain_log == nil then nvg_gain_log = true end
+		nvg_ui_modifier = z_beefs_nvgs_mcm.get_config("nvg_ui_modifier_mcm")
+		if nvg_ui_modifier == nil then nvg_ui_modifier = 1 end
+		-- Clamp step index to valid range after step count change
+		if nvg_brightness_step >= nvg_brightness_steps then
+			nvg_brightness_step = nvg_brightness_steps - 1
+		end
+		nvg_gain_current = gain_for_step(nvg_brightness_step, nvg_brightness_steps)
+		mcm_enable_nvg_animation = read_fdda_anim_cfg()  -- FDDA: added
+		
+		-- Load colors
+		nvg_color_gen1 = resolve_gen_color(1)
+		nvg_color_gen2 = resolve_gen_color(2)
+		nvg_color_gen3 = resolve_gen_color(3)
+		
+		-- Load near blur
+		nvg_near_blur_gen1 = z_beefs_nvgs_mcm.get_config("nvg_gen1_near_blur_mcm") or 0.80
+		nvg_near_blur_gen2 = z_beefs_nvgs_mcm.get_config("nvg_gen2_near_blur_mcm") or 0.80
+		nvg_near_blur_gen3 = z_beefs_nvgs_mcm.get_config("nvg_gen3_near_blur_mcm") or 0.80
+		
+		nvg_near_blur_range_gen1 = z_beefs_nvgs_mcm.get_config("nvg_gen1_near_blur_range_mcm") or 2
+		nvg_near_blur_range_gen2 = z_beefs_nvgs_mcm.get_config("nvg_gen2_near_blur_range_mcm") or 2
+		nvg_near_blur_range_gen3 = z_beefs_nvgs_mcm.get_config("nvg_gen3_near_blur_range_mcm") or 2
+		
+		-- Load bloom strength
+		nvg_bloom_gen1 = z_beefs_nvgs_mcm.get_config("nvg_gen1_bloom_mcm") or 1.0
+		nvg_bloom_gen2 = z_beefs_nvgs_mcm.get_config("nvg_gen2_bloom_mcm") or 1.0
+		nvg_bloom_gen3 = z_beefs_nvgs_mcm.get_config("nvg_gen3_bloom_mcm") or 0.4
+		
+		-- Load halo intensity
+		nvg_halo_gen1 = z_beefs_nvgs_mcm.get_config("nvg_gen1_halo_mcm") or 0.6
+		nvg_halo_gen2 = z_beefs_nvgs_mcm.get_config("nvg_gen2_halo_mcm") or 0.6
+		nvg_halo_gen3 = z_beefs_nvgs_mcm.get_config("nvg_gen3_halo_mcm") or 0.0
+		
+		-- Load image blur
+		nvg_image_blur_gen1 = z_beefs_nvgs_mcm.get_config("nvg_gen1_image_blur_mcm") or 0.0
+		nvg_image_blur_gen2 = z_beefs_nvgs_mcm.get_config("nvg_gen2_image_blur_mcm") or 0.0
+		nvg_image_blur_gen3 = z_beefs_nvgs_mcm.get_config("nvg_gen3_image_blur_mcm") or 0.0
+		
+		if item_device and item_device.nv_state then
+			-- Los tubos y el fondo tambien cambian al momento (salvo con una mira shader, que los ajusta)
+			local active = nv_eff["nightvision_" .. nvg_generation]
+			if active and not shader_scope_flag then
+				nvg_num_tubes, nvg_mode = active.nvg_num_tubes, active.nvg_mode
+			end
+			apply_gen_settings()
+			update_nvgs()
+		end
+end
+
+
+-----------------------------------------------------------------------------
+--		NVG DATA PACKING AND UPDATE FUNCTION
+-----------------------------------------------------------------------------
+
+function pack_nvg_data()
+	-- Safety: guard against nil from stale MCM or missed propagation
+	local wo = nvg_washout_thresh or 0.10
+
+	local x_1 = tostring(nvg_generation)                           -- Generation (1,2,3) - outputs 1.x to 3.x
+	local x_2 = tostring(math.floor(nvg_num_tubes * 10 + 0.5))                            -- Num Tubes (1,1.1,1.2,2,4,4.1) outputs x.10, x.11, x.12, x.20, x.40, or x.41
+	local gain_eff = nvg_gain_current * battery_gain_factor          -- bateria baja oscurece la imagen
+	gain_eff = gain_eff * (1 + 3 * dazzle_level)                     -- deslumbramiento
+	local glitch_eff = math.max(glitch_power, battery_glitch)       -- emision/psi o parpadeo por bateria
+	local y_1 = tostring(math.max(1, math.min(99, math.floor(gain_eff * 10))))        -- Gain Adjust (0.1 to 3) -- outputs 1.y to 30.y in 1. increment
+	local y_2 = tostring(math.floor(wo * 20 + 0.5) - 1)           -- Washout Thresh (0.05-0.50) - digit 0-9
+	local z_1 = tostring(math.floor(vignette_current * 100))       -- Vignette Amount (0.0 to 1.0) outputs 0.z to 100.z in 1. increment
+	local z_2 = tostring(math.max(0, math.min(9, math.floor(glitch_eff * 10 + 0.001))))            -- Glitch Power (0.0 - 0.9) - outputs z.0 to z.9 in .1 increment
+	local w_1 = tostring((math.floor(nvg_gain_offset * 10)) )      -- Gain Offset (0.5 to 3.0) - outputs 5.w to 30.w in 1. increment
+	local w_2 = tostring(math.floor(nvg_mode + 0.5))                  		       -- Mode (0,1) - outputs w.0 or w.1 depending on mode
+
+	return "(" .. x_1 .. "." .. x_2 .. "," .. y_1 .. "." .. y_2 .. "," .. z_1 .. "." .. z_2 .. "," .. w_1 .. "." .. w_2 .. ")"
+end
+
+function pack_nvg_data_2()
+	-- shader_param_7 layout (all components must stay within [-100, 100]):
+	--   .x  floor = flip_down (1..99)          frac = bloom (0..9) + desgaste (00..99)
+	--   .y  floor = color_hi (0..92)           frac = tube_radius (0..9) + vaho (00..99)
+	--   .z  floor = color_lo (0..99)           frac = near_blur_range (1..9) + gotas (00..99)
+	--   .w  floor = halo*10+imgblur (0..99)    frac = near_blur (0..20) * 275 + IR (0..10) * 25 + termica (0..24)
+
+	-- X: flip_down clamped to 99, bloom quantized 0..9
+	local x_floor = math.min(math.floor(flip_down), 99)
+	local x_frac  = math.floor(math.min(nvg_bloom_current, 1.0) * 9 + 0.5)
+
+	-- RGB quantized to 0..20 (matches 0.05 MCM step), packed into split floor(y)/floor(z)
+	local r = math.floor(math.min(nvg_color_current[1], 1.0) * 20 + 0.5)
+	local g = math.floor(math.min(nvg_color_current[2], 1.0) * 20 + 0.5)
+	local b = math.floor(math.min(nvg_color_current[3], 1.0) * 20 + 0.5)
+	local P = r * 441 + g * 21 + b        -- 0..9260
+	local color_hi = math.floor(P / 100)  -- 0..92  → y floor
+	local color_lo = P % 100              -- 0..99  → z floor
+
+	-- Y: color_hi + tube radius
+	local y_floor = color_hi
+	local y_frac  = math.floor(nvg_radius * 10)
+
+	-- Z: color_lo + near blur range (meters, 1..9)
+	local z_floor = color_lo
+	local z_frac  = math.floor(nvg_near_blur_range_current)
+
+	-- W: halo(0..9)*10 + image_blur(0..9) in floor (max 99), near_blur (0.05 steps) in frac
+	local halo_q = math.floor(math.min(nvg_halo_current, 1.0) * 9 + 0.5)
+	local ib_q   = math.floor(math.min(nvg_image_blur_current, 1.0) * 9 + 0.5)
+	local w_floor = halo_q * 10 + ib_q
+	local nb_q   = math.floor(math.min(nvg_near_blur_current, 1.0) * 20 + 0.5)
+
+	-- Estado de la lente (fase 3), 0..99 cada uno
+	local l_rain, l_fog, l_wear = 0, 0, 0
+	if z_beefs_nvgs_lens and z_beefs_nvgs_lens.get_packed then
+		l_rain, l_fog, l_wear = z_beefs_nvgs_lens.get_packed()
+	end
+
+	-- Iluminador infrarrojo (0..10) y fusion termica (0..24)
+	local ir, th = 0, 0
+	if z_beefs_nvgs_ir and z_beefs_nvgs_ir.get_packed then
+		ir, th = z_beefs_nvgs_ir.get_packed()
+	end
+
+	return string.format("(%d.%d%02d,%d.%d%02d,%d.%d%02d,%d.%04d)",
+		x_floor, x_frac, l_wear, y_floor, y_frac, l_fog, z_floor, z_frac, l_rain, w_floor, nb_q * 275 + ir * 25 + th)
+end
+
+-- Ultimos valores enviados: evita repetir comandos de consola identicos cada frame
+local last_sent_gen, last_sent_p8, last_sent_p7 = nil, nil, nil
+
+function update_nvgs()
+	if disable_nvg or zoomed_in then return end -- PDA abierto o NVG suspendida al apuntar
+	local p8, p7 = pack_nvg_data(), pack_nvg_data_2()
+	if nvg_generation == last_sent_gen and p8 == last_sent_p8 and p7 == last_sent_p7 then return end
+	last_sent_gen, last_sent_p8, last_sent_p7 = nvg_generation, p8, p7
+	get_console():execute("r__nightvision " .. nvg_generation )
+	get_console():execute("shader_param_8 " .. p8 )
+	get_console():execute("shader_param_7 " .. p7 )
+end
+
+function clear_nvg_shader_params()
+	last_sent_gen, last_sent_p8, last_sent_p7 = nil, nil, nil
+	get_console():execute("r__nightvision 0")
+	get_console():execute("shader_param_8 (0,0,0,0)")
+	get_console():execute("shader_param_7 (0,0,0,0)")
+end
+
+
+-----------------------------------------------------------------------------
+--		FASE 1: BATERIA BAJA, SONIDOS E INDICADOR DE GANANCIA
+-----------------------------------------------------------------------------
+
+-- Carga de la NVG equipada normalizada 0..1 (0 = limite critico de item_device), nil si no hay
+local function get_nvg_charge()
+	local torch = db.actor and db.actor:item_in_slot(10)
+	if not torch then return nil end
+	local crit = item_device.get_power_critical and item_device.get_power_critical(torch:section()) or 0.05
+	return (torch:condition() - crit) / math.max(1 - crit, 0.01)
+end
+
+-- Los sound_object se guardan para que el recolector no corte sonidos largos
+local snd_cache = {}
+local function play_ui_sound(path, volume, freq)
+	if not db.actor then return end
+	local snd = snd_cache[path]
+	if not snd then
+		snd = sound_object(path)
+		snd_cache[path] = snd
+	end
+	if snd:playing() then snd:stop() end
+	snd:play(db.actor, 0, sound_object.s2d)
+	if volume then snd.volume = volume end
+	if freq then snd.frequency = freq end
+end
+
+-- Cada tmr_step ms: oscurece y hace parpadear la imagen con bateria baja.
+-- Devuelve true si cambio algo y hay que reenviar los parametros al shader.
+local function update_battery_fx()
+	local factor, glitch = 1.0, 0
+	if battery_fx_enabled and battery_fx_threshold > 0 then
+		local charge = get_nvg_charge()
+		if charge and charge < battery_fx_threshold then
+			local k = 1 - math.max(charge, 0) / battery_fx_threshold -- 0 al empezar, 1 casi vacia
+			factor = 1 - 0.45 * k
+			if math.random() < 0.03 + 0.30 * k then
+				glitch = 0.1 + math.floor(k * 3 * math.random() + 0.5) / 10 -- 0.1 a 0.4
+			end
+		end
+	end
+	if math.abs(factor - battery_gain_factor) > 0.01 or glitch ~= battery_glitch then
+		battery_gain_factor = factor
+		battery_glitch = glitch
+		return true
+	end
+	return false
+end
+
+local function finish_shutdown_fade()
+	shutdown_fade_active = false
+	RemoveTimeEvent("bnvg_shutdown", "fade")
+	battery_gain_factor = 1.0
+	battery_glitch = 0
+	vignette_current = 1.0
+	flip_down = 1
+	if not item_device.nv_state then clear_nvg_shader_params() end
+end
+
+-- Fundido al agotarse la bateria: la imagen se oscurece, parpadea y se cierra
+local function shutdown_fade_step()
+	if not shutdown_fade_active then return true end
+	if item_device.nv_state then -- se volvio a encender (bateria nueva): el encendido ya reinicio todo
+		shutdown_fade_active = false
+		return true
+	end
+	local t = (time_global() - shutdown_fade_start) / shutdown_fade_time
+	if t >= 1 or zoomed_in or disable_nvg then
+		finish_shutdown_fade()
+		return true
+	end
+	vignette_current = vignette_amount + (1 - vignette_amount) * t * t
+	battery_gain_factor = math.max(0.1, 0.55 * (1 - t))
+	battery_glitch = (math.random() < 0.35) and 0.3 or 0
+	update_nvgs()
+	return false
+end
+
+local function start_shutdown_fade()
+	shutdown_fade_active = true
+	shutdown_fade_start = time_global()
+	RemoveTimeEvent("bnvg_shutdown", "fade")
+	CreateTimeEvent("bnvg_shutdown", "fade", 0, shutdown_fade_step)
+end
+
+local applied_dazzle = 0	-- ultimo destello aplicado a la imagen
+local function reset_dazzle()
+	dazzle_level = 0
+	applied_dazzle = 0
+	last_upd_tg = nil
+end
+
+-- Cada frame: el destello se apaga poco a poco. dt en segundos.
+-- Devuelve true si hay que actualizar la imagen.
+local function update_dazzle(dt)
+	if dazzle_level > 0 then
+		dazzle_level = dazzle_level * math.exp(-dt / (DAZZLE_TAU[nvg_generation] or 0.25))
+		if dazzle_level < 0.02 or not dazzle_enabled then dazzle_level = 0 end
+	end
+	if dazzle_level ~= applied_dazzle then
+		applied_dazzle = dazzle_level
+		return true
+	end
+	return false
+end
+
+-- Fogonazo de tu propia arma
+function actor_on_weapon_fired(obj, wpn)
+	if not (dazzle_enabled and item_device.nv_state) or zoomed_in or disable_nvg then return end
+	if obj and obj.id and obj:id() ~= AC_ID then return end
+	local w = wpn or (db.actor and db.actor:active_item())
+	local amount = DAZZLE_SHOT[nvg_generation] or 0.6
+	if w and w.weapon_is_silencer and w:weapon_is_silencer() then amount = amount * 0.35 end
+	dazzle_level = math.max(dazzle_level, amount)
+	if z_beefs_nvgs_lens and z_beefs_nvgs_lens.on_shot then z_beefs_nvgs_lens.on_shot() end
+end
+
+-- Explosion que te alcanza: destello fuerte
+function actor_on_before_hit(shit, bone_id)
+	if not (dazzle_enabled and item_device.nv_state) or zoomed_in or disable_nvg then return end
+	if not (shit and shit.type == hit.explosion) then return end
+	dazzle_level = 1
+end
+
+local function hide_gain_hud()
+	if z_beefs_nvgs_hud and z_beefs_nvgs_hud.hide_gain then
+		z_beefs_nvgs_hud.hide_gain()
+	end
+	if z_beefs_nvgs_hud and z_beefs_nvgs_hud.hide_battery then
+		z_beefs_nvgs_hud.hide_battery()
+	end
+end
+
+-- Indicador de bateria (cada tick de 200 ms mientras la NVG esta encendida)
+local function update_battery_hud()
+	if not (z_beefs_nvgs_hud and z_beefs_nvgs_hud.show_battery) then return end
+	local charge = get_nvg_charge()
+	local visible = item_device.nv_state and charge and battery_hud_mode ~= 0
+		and not (disable_nvg or zoomed_in)
+	local low = charge and charge <= battery_fx_threshold
+	if visible and battery_hud_mode == 2 and not low then visible = false end
+	if visible then
+		z_beefs_nvgs_hud.show_battery(charge)
+	else
+		z_beefs_nvgs_hud.hide_battery()
+	end
+	if z_beefs_nvgs_ir and z_beefs_nvgs_ir.update_hud then
+		z_beefs_nvgs_ir.update_hud(item_device.nv_state and not (disable_nvg or zoomed_in))
+	end
+end
+
+
+-----------------------------------------------------------------------------
+--		NVG TURN ON AND TURN OFF FUNCTIONS, INCL ANIMATION
+-----------------------------------------------------------------------------
+
+-- FDDA: simplified allow_animation - removed game.hud_motion_allowed() and actor_menu.get_last_mode() checks
+function allow_animation()
+	return (torch_anm_state == 0 and (not game.only_movekeys_allowed()) and (not IsMoveState("mcClimb")))
+	-- return (torch_anm_state == 0 and game.hud_motion_allowed() and (not game.only_movekeys_allowed()) and actor_menu.get_last_mode() == 0 and (not IsMoveState("mcClimb")))
+end
+
+local lowered_anm_kinds = {
+	["w_sniper"] 	= true,
+	["w_rifle"] 	= true,
+	["w_smg"]	    = true,
+	["w_shotgun"] 	= true,
+}
+
+local lowered_anm_classes = {
+	["WP_VAL"] 		= true,
+	["WP_AK74"] 	= true,
+	["WP_LR300"] 	= true,
+	["WP_BM16"] 	= true,
+	["WP_SVD"] 		= true,
+	["WP_SVU"]		= true,
+	["WP_GROZA"] 	= true,
+	["WP_ASHTG"] 	= true,
+	-- FDDA: removed duplicate WP_ASHTG entry
+	["WP_SHOTG"] 	= true,
+	["WP_RG6"] 		= true,
+	["WP_RPG7"] 	= true,
+	["D_PDA"]		= true,
+}
+
+-- FDDA: rewrote set_nightvision with play_animation gate and nv_eff table lookup
+play_animation = false
+item_device.set_nightvision = function (section, state)
+	if mcm_enable_nvg_animation and play_animation then
+		play_animation = false
+		set_nightvision_animated(section, state)
+		return
+	end
+
+	if (not section) then return end
+
+	local nv_settings = nv_eff[ini_sys:r_string_ex(section, "nv_effect")]
+	if nv_settings then
+		nvg_generation = nv_settings.nvg_generation
+		nvg_num_tubes = nv_settings.nvg_num_tubes
+		nvg_mode = nv_settings.nvg_mode
+		-- Set active color for this generation
+		apply_gen_settings()
+
+		if state and (not item_device.nv_state) then
+			if shutdown_fade_active then -- encendida durante el fundido de apagado
+				shutdown_fade_active = false
+				RemoveTimeEvent("bnvg_shutdown", "fade")
+				vignette_current = 1.0
+				flip_down = 1
+			end
+			disable_nvg = false
+			zoomed_in = false
+			battery_gain_factor = 1.0
+			battery_glitch = 0
+			update_battery_fx()
+			reset_dazzle()
+			if z_beefs_nvgs_lens and z_beefs_nvgs_lens.on_nvg_enabled then z_beefs_nvgs_lens.on_nvg_enabled() end
+			update_nvgs()
+			utils_obj.play_sound("interface\\inv_nv_start")
+			if sound_fx_enabled then play_ui_sound("interface\\bnvg_whine_on", whine_volume) end
+			item_device.nv_state = true
+
+			RegisterScriptCallback("actor_on_update", actor_on_update)
+			RegisterScriptCallback("actor_on_weapon_zoom_in", actor_on_weapon_zoom_in)
+			RegisterScriptCallback("actor_on_weapon_zoom_out", actor_on_weapon_zoom_out)
+			RegisterScriptCallback("actor_on_info_callback", pda_check)
+		elseif (not state) and item_device.nv_state then
+			local was_visible = not (zoomed_in or disable_nvg)
+			restore_scope_compat_state()
+			disable_nvg = false
+			zoomed_in = false
+			-- Bateria agotada: fundido en vez de corte seco
+			local fade = was_visible and battery_fx_enabled and ((get_nvg_charge() or 1) <= 0.002)
+			if fade then
+				start_shutdown_fade()
+			else
+				clear_nvg_shader_params()
+				vignette_current = 1.0
+				flip_down = 1
+				battery_gain_factor = 1.0
+				battery_glitch = 0
+			end
+			crt_latch = false
+			flip_latch = false
+			nvg_radius = 0.5 -- hack to fix not correctly going back until i am better at this shit
+			utils_obj.play_sound("interface\\inv_nv_off")
+			if sound_fx_enabled then play_ui_sound("interface\\bnvg_whine_off", whine_volume) end
+			hide_gain_hud()
+			item_device.nv_state = false
+			-- actor_on_update deja de ejecutarse aqui, asi que se avisa en el momento
+			if z_beefs_nvgs_lens and z_beefs_nvgs_lens.on_nvg_off then z_beefs_nvgs_lens.on_nvg_off() end
+			if z_beefs_nvgs_ir and z_beefs_nvgs_ir.on_nvg_off then z_beefs_nvgs_ir.on_nvg_off() end
+			UnregisterScriptCallback("actor_on_weapon_zoom_in", actor_on_weapon_zoom_in)
+			UnregisterScriptCallback("actor_on_weapon_zoom_out", actor_on_weapon_zoom_out)
+			UnregisterScriptCallback("actor_on_info_callback", pda_check)
+			UnregisterScriptCallback("actor_on_update", actor_on_update)
+		end
+	end
+end
+
+
+-- FDDA: added set_nightvision_animated and all lam2 action template functions
+function set_nightvision_animated(section, state)
+    if (not section) then return end
+    if not ini_sys:r_string_ex(section, "nv_effect") then return end
+	if (not allow_animation()) or (not item_device.can_toggle_torch()) then return end
+    if lam2.get_action_with_tag("nvg_animation") then return end
+
+    torch_anm_state = 1
+    local weapon_zoomed = axr_main.weapon_is_zoomed and (not (IsPistol(db.actor:active_item(), nil)) or db.actor:active_detector())
+	local det_active = db.actor:active_detector() or nil
+
+    -- if holding weapon and aiming disable ADS
+	if (db.actor:active_item()) then
+        if not det_active and weapon_zoomed then
+            if (get_console():get_bool("wpn_aim_toggle")) then
+                level.press_action(bind_to_dik(key_bindings.kWPN_ZOOM))
+            else
+                level.release_action(bind_to_dik(key_bindings.kWPN_ZOOM))
+            end
+        end
+    end
+
+	if state then
+		--enable nvg
+        lam2.add_action_first(get_template_action_nvg_enable(section))    		--equip nvg motion
+        lam2.add_action_first(get_template_action_nvg_enable_start())     		--enter hand motion
+		lam2.add_action_first(lam2.get_template_action_wait_for_seconds(0.05)) 	--anim bug? small delay to prevent ctd
+	else
+		--disable nvg
+        lam2.add_action_first(get_template_action_nvg_disable_end())      		--exit hand motion
+		lam2.add_action_first(lam2.get_template_action_wait_for_seconds(0.05)) 	--anim bug? small delay to prevent ctd
+        lam2.add_action_first(get_template_action_nvg_disable(section))   		--unequip nvg motion
+        lam2.add_action_first(get_template_action_nvg_disable_start())    		--fade in
+	end
+	-- if state then
+	-- 	--enable nvg
+	-- 	lam2.add_action(lam2.get_template_action_wait_for_seconds(0.05)) 	--anim bug? small delay to prevent ctd
+    --     lam2.add_action(get_template_action_nvg_enable_start())     		--enter hand motion
+    --     lam2.add_action(get_template_action_nvg_enable(section))    		--equip nvg motion
+	-- else
+	-- 	--disable nvg
+    --     lam2.add_action(get_template_action_nvg_disable_start())    		--fade in
+    --     lam2.add_action(get_template_action_nvg_disable(section))   		--unequip nvg motion
+	-- 	lam2.add_action(lam2.get_template_action_wait_for_seconds(0.05)) 	--anim bug? small delay to prevent ctd
+    --     lam2.add_action(get_template_action_nvg_disable_end())      		--exit hand motion
+	-- end
+end
+
+--- ----------------------------------------------------
+--- action templates
+--- ----------------------------------------------------
+
+function get_template_action_nvg_enable_start()
+	local a = lam2.get_template_action_play_animation()
+	a.tag = "nvg_animation"
+	a.name = "nvg_enable_start"
+    a.sec = "anim_nvg_transition_hud"
+    a.anm = "anm_show_start"
+	a.cam = "cam_show_start"
+    a.hands = 1
+    a.anm_blend = true
+    a.on_enter = function (self)
+        game.play_hud_anm("liz\\headlamp\\liz_headlamp_toggle_weapon_sway.anm", 0, 1, 1, false)
+        -- weapon inertia expanded patch
+        if liz_inertia_expanded then
+            liz_inertia_expanded.set_mask_flag(liz_inertia_expanded.mask_layers.anm_plays, true)
+        end
+    end
+    return a
+end
+
+function get_template_action_nvg_enable(section)
+	local a = lam2.get_template_action_play_animation()
+	a.tag = "nvg_animation"
+	a.name = "nvg_enable"
+	a.sec = "anim_nvg_hud"
+    a.anm = "anm_show"
+    a.hands = 1
+    a.anm_blend = true
+    a.target = section
+    a.fade_start = false
+    a.fade_end = false
+    a.on_execute = function (self, time)
+        if time > self.duration - 0.35 and not self.fade_start then
+            self.fade_start = true
+            level.add_pp_effector("deimos_short.ppe", 4233, false)
+        end
+        if time > self.duration - 0.25 and not self.fade_end then
+            self.fade_end = true
+            level.remove_pp_effector(4233)
+        end
+    end
+    a.on_exit = function (self)
+        item_device.set_nightvision(self.target, true)
+        torch_anm_state = 0
+        -- weapon inertia expanded patch
+        if liz_inertia_expanded then
+            liz_inertia_expanded.set_mask_flag(liz_inertia_expanded.mask_layers.anm_plays, false)
+        end
+    end
+    return a
+end
+
+function get_template_action_nvg_disable_start()
+    local a = {
+		tag = "nvg_animation",
+		name = "nvg_disable_start",
+        hands = 1,
+        fade_disabled = false,
+        enter = function (self)
+            level.add_pp_effector("deimos_short.ppe", 4233, false)
+        end,
+        execute = function (self,time)
+            if not self.fade_disabled then
+                self.fade_disabled = true
+                level.remove_pp_effector(4233)
+            end
+            if time > 0.4 then
+                return lam2.states.success
+            end
+            return lam2.states.running
+        end
+    }
+    return a
+end
+
+function get_template_action_nvg_disable(section)
+	local a = lam2.get_template_action_play_animation()
+	a.tag = "nvg_animation"
+	a.name = "nvg_disable"
+	a.sec = "anim_nvg_hud"
+    a.anm = "anm_hide"
+	a.cam = "cam_hide"
+    a.hands = 1
+    a.anm_blend = true
+    a.target = section
+    a.on_enter = function (self)
+        game.play_hud_anm("liz\\headlamp\\liz_headlamp_toggle_weapon_sway.anm", 0, 1, 1, false)
+        item_device.set_nightvision(self.target, false)
+        -- weapon inertia expanded patch
+        if liz_inertia_expanded then
+            liz_inertia_expanded.set_mask_flag(liz_inertia_expanded.mask_layers.anm_plays, true)
+        end
+    end
+    return a
+end
+
+function get_template_action_nvg_disable_end()
+	local a = lam2.get_template_action_play_animation()
+	a.tag = "nvg_animation"
+	a.name = "nvg_disable_end"
+	a.sec = "anim_nvg_transition_hud"
+    a.anm = "anm_hide_end"
+    a.hands = 1
+    a.anm_blend = true
+    a.on_exit = function (self)
+        torch_anm_state = 0
+        -- weapon inertia expanded patch
+        if liz_inertia_expanded then
+            liz_inertia_expanded.set_mask_flag(liz_inertia_expanded.mask_layers.anm_plays, false)
+        end
+    end
+    return a
+end
+
+-----------------------------------------------------------------------------
+--		NVG BRIGHTNESS ADJUSTMENT FUNCTION
+-----------------------------------------------------------------------------
+
+function brightness_adjust()
+	if item_device.nv_state then
+		local prev_step = nvg_brightness_step
+		local steps = nvg_brightness_steps
+		if nvg_brightness_wrap then
+			-- Wrap-around: min → ... → max → min
+			nvg_brightness_step = (nvg_brightness_step + 1) % steps
+		else
+			-- Ping-pong: min → ... → max → ... → min
+			nvg_brightness_step = nvg_brightness_step + nvg_brightness_direction
+			if nvg_brightness_step >= steps - 1 then
+				nvg_brightness_step = steps - 1
+				nvg_brightness_direction = -1
+			elseif nvg_brightness_step <= 0 then
+				nvg_brightness_step = 0
+				nvg_brightness_direction = 1
+			end
+		end
+		nvg_gain_current = gain_for_step(nvg_brightness_step, steps)
+		-- Clic mas agudo al subir y mas grave al bajar
+		local pitch = nil
+		if sound_fx_enabled then
+			pitch = (nvg_brightness_step >= prev_step) and 1.12 or 0.88
+		end
+		play_ui_sound("interface\\inv_nvg", nil, pitch)
+		if gain_hud_enabled and z_beefs_nvgs_hud and z_beefs_nvgs_hud.show_gain then
+			z_beefs_nvgs_hud.show_gain(nvg_brightness_step + 1, steps, nvg_color_current)
+		end
+		update_nvgs()
+	end
+end
+
+
+-----------------------------------------------------------------------------
+--		NVG STATE CHANGE EFFECT, MANIPULATES VIGNETTE AND LOCATION TO
+--			SIMUALATE FLIPPING DOWN AND TURNING ON NVGS
+-----------------------------------------------------------------------------
+
+function state_change_effect()
+	if not flip_latch and item_device.nv_state then
+		if flip_down < 100 then
+			flip_down = flip_down * flip_speed
+		end
+		
+		if flip_down >= 100 then
+			flip_down = 100
+			flip_latch = true
+		end	
+	end
+	
+	if flip_latch and not crt_latch and item_device.nv_state then
+		if vignette_current > vignette_amount then
+			vignette_current = vignette_current * ( 1 / vignette_speed)
+		end
+
+		if vignette_current <= vignette_amount then
+			vignette_current = vignette_amount
+			crt_latch = true
+		end
+	end
+end
+
+-----------------------------------------------------------------------------
+--		NVG GLITCH EFFECT, CALLED FROM ITEM_DEVICES AND GLITCHES NVG DURING
+--			PSY STORM AND BLOWOUT
+-----------------------------------------------------------------------------
+
+-- nvg glitch effect during blowouts and psy storms
+function nvg_glitch(power)
+	if item_device.nv_state then
+		if glitch_power ~= power then
+			glitch_power = power
+			if not zoomed_in then
+				update_nvgs()
+			end
+		end
+	end
+end
+
+-----------------------------------------------------------------------------
+--		TURNS OFF NVGS WHEN ADS, AS WELL AS CHANGE TO SINGLE CENTERED SCOPE
+--			WHEN USING SHADER SCOPES TO MAINTAIN COMPATIBILITY
+-----------------------------------------------------------------------------
+
+-- Deshace el ajuste temporal de miras shader (radio, tubos, scope_blur_inner)
+function restore_scope_compat_state()
+	if not shader_scope_flag then return end
+	nvg_num_tubes = tube_count_temp
+	nvg_radius = 0.5 -- hack to fix not correctly going back until i am better at this shit
+	get_console():execute("scope_blur_inner " .. scope_blur_temp)
+	RemoveTimeEvent("nvg_scope", "nvg_scope")
+	shader_scope_flag = false
+end
+
+-- FDDA: removed local wpn / zoom_type lines at top of function
+function actor_on_weapon_zoom_in()
+	zoom = true
+	if ((not nvg_view_through_scope) or axr_main.binoc_is_zoomed) and item_device.nv_state then
+			zoomed_in = true
+			clear_nvg_shader_params()
+	elseif (shader_scope_compat and item_device.nv_state) then
+		local scopeName = nil
+		local wpn = db.actor:active_item()
+		if not (wpn and scopeRadii and scopeRadii.scopeRadii) then return end
+		if wpn:weapon_scope_status() == 2 then
+			if wpn:weapon_is_scope() then
+				local scope = utils_item.get_attached_scope(wpn)
+				scopeName = utils_item.get_param(scope, wpn:id(), "scope_texture", "string")
+			end
+		else
+			scopeName = utils_item.get_param(wpn:section(), wpn:id(), "scope_texture", "string")
+		end
+		--local tex_active = get_console():get_integer("scope_2dtexactive")
+		if scopeName and scopeRadii.scopeRadii[scopeName] then
+			scope_blur_temp = get_console():get_float("scope_blur_inner")
+			tube_count_temp = nvg_num_tubes
+			radius_temp = nvg_radius
+			--vignette_temp = vignette_current 
+			-- FDDA: removed zoom_type conditional, always set tubes to 1
+			nvg_num_tubes = 1
+			get_console():execute("scope_blur_inner 0")
+			nvg_radius = math.min(scopeRadii.scopeRadii[scopeName],0.9)
+			--vignette_current = 0.5 - scopeRadii.scopeRadii[scopeName]
+			CreateTimeEvent("nvg_scope", "nvg_scope", 0.25, function()
+				update_nvgs()
+				return true 
+			end)
+			shader_scope_flag = true
+		end
+	end
+	-- FDDA: removed zoom_type = nil
+end
+
+-----------------------------------------------------------------------------
+--		TURN NVGS BACK ON AFTER THEY'VE BEEN TEMPORARILY DISABLED BY ADS FUNCTION
+-----------------------------------------------------------------------------
+
+function actor_on_weapon_zoom_out()
+	zoom = false
+	-- zoomed_in tambien se activa con prismaticos aunque nvg_view_through_scope sea true,
+	-- asi que se restaura sin mirar esa opcion (antes la NVG se quedaba apagada)
+	if (item_device.nv_state and zoomed_in) then
+		zoomed_in = false
+		update_nvgs()
+	elseif (item_device.nv_state and shader_scope_flag) then
+		restore_scope_compat_state()
+		update_nvgs()
+	end
+end
+
+-----------------------------------------------------------------------------
+--		IF AUTO-TURN-OFF IS ENABLED, THEN AUTO DISABLE NVG WHEN BRING UP PDA
+-----------------------------------------------------------------------------
+
+function pda_check(npc,info_id)
+	local actor = db.actor
+	if actor and item_device.nv_state then
+		if info_id == "ui_pda" and not nvg_stays_pda then
+			if not disable_nvg then
+				clear_nvg_shader_params()
+				disable_nvg = true
+			end
+		elseif info_id == "ui_pda_hide" and not nvg_stays_pda then
+			if disable_nvg then
+				disable_nvg = false
+				update_nvgs()
+			end
+		end
+	end
+end
+
+
+-----------------------------------------------------------------------------
+--		Actor on update Function - keep as minimal as possible
+-----------------------------------------------------------------------------
+local tmr = 0
+local tmr_step = 200
+function actor_on_update()
+	local tg = time_global()
+	local dt = last_upd_tg and math.min(math.max((tg - last_upd_tg) / 1000, 0), 0.25) or 0
+	last_upd_tg = tg
+
+	local changed = false
+	if (not crt_latch or not flip_latch) and item_device.nv_state then
+		state_change_effect()
+		changed = true
+	end
+	-- Destellos (cada frame; update_nvgs no reenvia si nada cambio)
+	if item_device.nv_state and (not shutdown_fade_active) and update_dazzle(dt) then
+		changed = true
+	end
+	if changed then update_nvgs() end
+
+	if tg < tmr then return end
+	tmr = tg + tmr_step
+
+	update_battery_hud()
+
+	-- Lluvia, vaho y desgaste de la lente
+	if z_beefs_nvgs_lens and z_beefs_nvgs_lens.update then
+		if item_device.nv_state and z_beefs_nvgs_lens.update() then
+			update_nvgs()
+		end
+	end
+
+	-- Bateria baja (no durante el fundido de apagado, que gestiona sus propios valores)
+	if item_device.nv_state and (not shutdown_fade_active) and update_battery_fx() then
+		update_nvgs()
+	end
+
+	if (not zoom) and (zoomed_in or shader_scope_flag) then
+		-- check for disable NVG while ADS
+		-- zoomed_in tambien se activa con prismaticos aunque nvg_view_through_scope sea true,
+		-- asi que se restaura sin mirar esa opcion (antes la NVG se quedaba apagada)
+		if (item_device.nv_state and zoomed_in) then
+			zoomed_in = false
+			update_nvgs()
+		elseif (item_device.nv_state and shader_scope_flag) then
+			restore_scope_compat_state()
+			update_nvgs()
+		end
+	end
+end
+
+-----------------------------------------------------------------------------
+--		Keybinding Functions
+-----------------------------------------------------------------------------
+
+-- Keybind handling for in-game settings UI (modifier + key)
+local shift_held = false  -- fallback for when MCM lacks get_mod_key
+local last_config_toggle = 0
+
+local function is_modifier_active()
+	if ui_mcm and ui_mcm.get_mod_key then
+		return ui_mcm.get_mod_key(nvg_ui_modifier)
+	end
+	-- Fallback: require shift (matches default modifier=1)
+	return shift_held
+end
+
+local function try_open_settings()
+	if device():is_paused() or not actor_menu.is_hud_free() then
+		return
+	end
+	local now = time_global()
+	if now - last_config_toggle < 100 then
+		return
+	end
+	last_config_toggle = now
+	local ok, err = pcall(z_beefs_nvgs_ui.open_dialog)
+	if not ok then
+		printf("!Beef NVG Settings UI: %s", tostring(err))
+	end
+end
+
+function on_key_press(key)
+	if not db.actor then return end
+	-- Track shift as fallback for non-MCM setups
+	if key == DIK_keys.DIK_LSHIFT or key == DIK_keys.DIK_RSHIFT then
+		shift_held = true
+	end
+	if is_modifier_active() and key == nvg_config_key then
+		try_open_settings()
+	end
+end
+
+function on_before_key_press(key, bind, dis, flags)
+	if key ~= nvg_config_key or not is_modifier_active() then return end
+	if not (db.actor and item_device and item_device.nv_state) then return end
+	if flags then
+		flags.ret_value = false
+	end
+	try_open_settings()
+end
+
+function on_key_release(key)
+	if key == DIK_keys.DIK_LSHIFT or key == DIK_keys.DIK_RSHIFT then
+		shift_held = false
+	end
+end
+
+-----------------------------------------------------------------------------
+--		In-game UI accessor functions
+-----------------------------------------------------------------------------
+
+-- Estado para el menu; nil con la NVG apagada
+function get_ui_state()
+	if not (item_device and item_device.nv_state) then return nil end
+	return { generation = nvg_generation, step = nvg_brightness_step + 1, steps = nvg_brightness_steps }
+end
+
+-- {r, g, b} del preset de color, nil si es "Personalizado"
+function get_color_preset(preset)
+	return color_presets[preset]
+end
+
+-- step: 1..numero de niveles
+function set_brightness_step(step)
+	nvg_brightness_step = math.max(0, math.min(nvg_brightness_steps - 1, step - 1))
+	nvg_gain_current = gain_for_step(nvg_brightness_step, nvg_brightness_steps)
+	update_nvgs()
+end
+
+-----------------------------------------------------------------------------
+--		State Persistence Functions (for level transitions)
+-----------------------------------------------------------------------------
+
+local function save_state(mdata)
+	mdata.beef_nvg = {
+		nv_state = item_device.nv_state,
+		nvg_generation = nvg_generation,
+		nvg_num_tubes = nvg_num_tubes,
+		nvg_gain_current = nvg_gain_current,
+		nvg_mode = nvg_mode,
+		nvg_brightness_step = nvg_brightness_step,
+		nvg_brightness_direction = nvg_brightness_direction
+	}
+end
+
+local function load_state(mdata)
+	if mdata.beef_nvg then
+		-- Restore user-adjustable values
+		nvg_gain_current = mdata.beef_nvg.nvg_gain_current or 1
+
+		-- New format: step index + direction
+		if mdata.beef_nvg.nvg_brightness_step ~= nil then
+			nvg_brightness_step = mdata.beef_nvg.nvg_brightness_step
+			nvg_brightness_direction = mdata.beef_nvg.nvg_brightness_direction or 1
+		else
+			-- Backward compat: reconstruct step from saved gain
+			local range = nvg_gain_max - nvg_gain_min
+			if range > 0 and nvg_brightness_steps > 1 then
+				nvg_brightness_step = math.floor((nvg_gain_current - nvg_gain_min) / range * (nvg_brightness_steps - 1) + 0.5)
+				nvg_brightness_step = math.max(0, math.min(nvg_brightness_steps - 1, nvg_brightness_step))
+			else
+				nvg_brightness_step = 0
+			end
+			-- Convert old gain_directionality (true=up, false=down)
+			local old_dir = mdata.beef_nvg.gain_directionality
+			if old_dir == false then
+				nvg_brightness_direction = -1
+			else
+				nvg_brightness_direction = 1
+			end
+		end
+
+		-- Mark for restoration if NVGs were on
+		if mdata.beef_nvg.nv_state then
+			pending_nvg_restore = true
+		end
+	end
+end
+
+local function restore_nvg_state()
+	if not pending_nvg_restore then return true end
+
+	local torch = db.actor:item_in_slot(10)
+	if not torch then
+		-- Don't consume the flag — retry on next tick
+		restore_retry_count = restore_retry_count + 1
+		if restore_retry_count >= restore_max_retries then
+			-- Safety net: give up and force-clear shader state so player isn't stuck
+			pending_nvg_restore = false
+			restore_retry_count = 0
+			clear_nvg_shader_params()
+			printf("beef_nvg: NVG restore failed after %s retries - forced clear", tostring(restore_max_retries))
+			return true
+		end
+		return false  -- signal retry
+	end
+
+	local section = torch:section()
+	local nv_effect = ini_sys:r_string_ex(section, "nv_effect")
+	if not nv_effect then
+		-- Headlamp has no NV effect — clear and stop
+		pending_nvg_restore = false
+		restore_retry_count = 0
+		clear_nvg_shader_params()
+		return true
+	end
+
+	local nv_settings = nv_eff[nv_effect]
+	if not nv_settings then
+		pending_nvg_restore = false
+		restore_retry_count = 0
+		clear_nvg_shader_params()
+		return true
+	end
+
+	-- Success — consume flag and reset counter
+	pending_nvg_restore = false
+	restore_retry_count = 0
+
+	-- Set NVG parameters from equipped device
+	nvg_generation = nv_settings.nvg_generation
+	nvg_num_tubes = nv_settings.nvg_num_tubes
+	nvg_mode = nv_settings.nvg_mode
+	-- Note: nvg_brightness_step and nvg_brightness_direction already restored in load_state
+
+	-- Propagate per-gen settings
+	apply_gen_settings()
+
+	-- Set state directly without animation or sound
+	item_device.nv_state = true
+
+	-- Skip turn-on animations (already "on")
+	crt_latch = true
+	flip_latch = true
+	vignette_current = vignette_amount
+	flip_down = 100
+
+	-- Register callbacks that are normally set during turn-on
+	RegisterScriptCallback("actor_on_update", actor_on_update)
+	RegisterScriptCallback("actor_on_weapon_zoom_in", actor_on_weapon_zoom_in)
+	RegisterScriptCallback("actor_on_weapon_zoom_out", actor_on_weapon_zoom_out)
+	RegisterScriptCallback("actor_on_info_callback", pda_check)
+
+	-- Apply shader parameters
+	update_nvgs()
+
+	printf("beef_nvg: NVG state restored after level transition")
+	return true
+end
+
+-----------------------------------------------------------------------------
+--		RegisterScriptCallback Functions
+-----------------------------------------------------------------------------
+
+local function actor_on_first_update()
+	-- Restore NVG state after level transition with retry
+	if pending_nvg_restore then
+		CreateTimeEvent("beef_nvg_restore", "restore", 0.1, function()
+			return restore_nvg_state()
+		end)
+	end
+end
+
+-- FDDA: added on_game_load registration
+function on_game_start()
+	RegisterScriptCallback("on_game_load", on_game_load)
+	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("on_before_key_press", on_before_key_press)
+	RegisterScriptCallback("on_key_press", on_key_press)
+	RegisterScriptCallback("on_key_release", on_key_release)
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("actor_on_weapon_fired", actor_on_weapon_fired)
+	RegisterScriptCallback("actor_on_before_hit", actor_on_before_hit)
+
+	-- Register save/load for state persistence across level transitions
+	if USE_MARSHAL then
+		RegisterScriptCallback("save_state", save_state)
+		RegisterScriptCallback("load_state", load_state)
+	end
+
+	on_option_change()
+end

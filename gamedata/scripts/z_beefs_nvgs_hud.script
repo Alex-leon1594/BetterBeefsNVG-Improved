@@ -1,0 +1,254 @@
+-----------------------------------------------------------------------------
+--	BetterBeefsNVG - indicadores en pantalla
+--	* Ganancia (brillo): se muestra un momento al cambiar el brillo.
+--	* Bateria: pila vertical abajo, mientras la NVG esta encendida. Verde, amarillo, naranja y rojo
+--	  segun la carga; parpadea cuando casi no queda.
+--	* IR / TH: que esta encendido, encima de la bateria.
+--	Layouts: ui_beef_nvg_hud.xml / _16.xml / _21.xml (el motor elige segun aspecto)
+-----------------------------------------------------------------------------
+
+local MAX_SEGS = 9
+local BAT_SEGS = 4
+-- Color segun los bloques encendidos (1 = casi vacia ... 4 = llena)
+local BAT_COLORS = {
+	{238, 50, 50},
+	{255, 160, 0},
+	{214, 226, 28},
+	{108, 214, 10},
+}
+local BAT_BLINK = 0.08 -- por debajo de esta carga parpadea
+local SHOW_TIME = 1.6 -- segundos en pantalla
+
+class "UIBeefNVGGainHUD" (CUIScriptWnd)
+
+function UIBeefNVGGainHUD:__init() super()
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_beef_nvg_hud.xml")
+
+	self.panel = xml:InitStatic("gain_hud", self)
+	self.label = xml:InitStatic("gain_label", self.panel)
+	self.bar   = xml:InitStatic("gain_bar", self.panel)
+
+	self.segs = {}
+	for i = 1, MAX_SEGS do
+		self.segs[i] = xml:InitStatic("gain_seg", self.bar)
+		self.segs[i]:Show(false)
+	end
+	self.panel:Show(false)
+
+	-- Bateria
+	self.bat_panel = xml:InitStatic("bat_hud", self)
+	self.bat_frame = xml:InitStatic("bat_frame", self.bat_panel)
+	self.bat_segs = {}
+	for i = 1, BAT_SEGS do
+		self.bat_segs[i] = xml:InitStatic("bat_seg", self.bat_panel)
+	end
+
+	-- Display: digitos apagados ("888%" tenue, como un LCD) y encima los encendidos
+	self.bat_ghosts, self.bat_digits, self.bat_shown = {}, {}, {}
+	for i = 1, 4 do self.bat_ghosts[i] = xml:InitStatic("bat_digit", self.bat_panel) end
+	for i = 1, 4 do self.bat_digits[i] = xml:InitStatic("bat_digit", self.bat_panel) end
+	self.bat_ghosts[4]:InitTexture("ui_beef_nvg_bat_pct")
+	self.bat_digits[4]:InitTexture("ui_beef_nvg_bat_pct")
+
+	self:LayoutBattery()
+	self.bat_panel:Show(false)
+
+	-- Iluminador infrarrojo y termica: rotulo encima de la bateria
+	self.aux = xml:InitStatic("aux_hud", self)
+	self.aux:Show(false)
+end
+
+-- Coloca todo dentro del panel. Medidas en pixeles a 1440p: panel 54x84, pila 26x50,
+-- bloques 18x8, digitos 9x16. Para cambiar el tamano basta con cambiar bat_hud en los XML.
+function UIBeefNVGGainHUD:LayoutBattery()
+	local ux, uy = self.bat_panel:GetWidth() / 54, self.bat_panel:GetHeight() / 84
+	local function place(wnd, x, y, w, h)
+		wnd:SetWndPos(vector2():set(x * ux, y * uy))
+		wnd:SetWndSize(vector2():set(w * ux, h * uy))
+	end
+
+	place(self.bat_frame, 14, 6, 26, 50)
+	for i = 1, BAT_SEGS do -- 1 = abajo
+		place(self.bat_segs[i], 18, 14 + (BAT_SEGS - i) * 10, 18, 8)
+	end
+	for i = 1, 4 do
+		local x = 8 + (i - 1) * 10
+		place(self.bat_ghosts[i], x, 62, 9, 16)
+		place(self.bat_digits[i], x, 62, 9, 16)
+		self.bat_ghosts[i]:SetTextureColor(GetARGB(26, 255, 255, 255))
+	end
+end
+
+function UIBeefNVGGainHUD:__finalize()
+end
+
+-- Normaliza el color del fosforo para que el indicador sea legible aunque el color sea oscuro
+local function to_rgb255(color)
+	local r = math.max(0, math.min(1, color and color[1] or 0))
+	local g = math.max(0, math.min(1, color and color[2] or 1))
+	local b = math.max(0, math.min(1, color and color[3] or 0))
+	local m = math.max(r, g, b, 0.01)
+	return math.floor(r / m * 255), math.floor(g / m * 255), math.floor(b / m * 255)
+end
+
+function UIBeefNVGGainHUD:Set(step, steps, color)
+	steps = math.max(1, math.min(MAX_SEGS, math.floor(steps)))
+	step  = math.max(0, math.min(steps, math.floor(step)))
+
+	local r, g, b = to_rgb255(color)
+	local bw, bh = self.bar:GetWidth(), self.bar:GetHeight()
+	local gap = bw * 0.025
+	local sw = (bw - gap * (steps - 1)) / steps
+
+	for i = 1, MAX_SEGS do
+		local s = self.segs[i]
+		if i <= steps then
+			s:SetWndPos(vector2():set((i - 1) * (sw + gap), 0))
+			s:SetWndSize(vector2():set(sw, bh))
+			if i <= step then
+				s:SetTextureColor(GetARGB(235, r, g, b))
+			else
+				s:SetTextureColor(GetARGB(70, 150, 150, 150))
+			end
+			s:Show(true)
+		else
+			s:Show(false)
+		end
+	end
+
+	local txt = self.label:TextControl()
+	txt:SetText(string.format("NVG  %d/%d", step, steps))
+	txt:SetTextColor(GetARGB(255, r, g, b))
+	self.panel:Show(true)
+end
+
+function UIBeefNVGGainHUD:Hide()
+	self.panel:Show(false)
+end
+
+-- charge: 0..1 (0 = la NVG se apaga)
+function UIBeefNVGGainHUD:SetBattery(charge)
+	charge = math.max(0, math.min(1, charge or 0))
+	local lit = math.ceil(charge * BAT_SEGS - 0.001)
+	if charge > 0 and lit < 1 then lit = 1 end
+
+	local c = BAT_COLORS[math.max(lit, 1)]
+	local r, g, b = c[1], c[2], c[3]
+	local critical = charge <= BAT_BLINK
+	local blink_off = critical and (math.floor(time_global() / 400) % 2 == 1)
+
+	for i = 1, BAT_SEGS do
+		if i <= lit and not blink_off then
+			self.bat_segs[i]:SetTextureColor(GetARGB(240, r, g, b))
+		else
+			self.bat_segs[i]:SetTextureColor(GetARGB(26, 255, 255, 255))
+		end
+	end
+	if critical then
+		self.bat_frame:SetTextureColor(GetARGB(blink_off and 90 or 230, r, g, b))
+	else
+		self.bat_frame:SetTextureColor(GetARGB(220, 225, 235, 225))
+	end
+
+	-- Porcentaje alineado a la derecha
+	local txt = string.format("%3d", math.floor(charge * 100 + 0.5))
+	for i = 1, 4 do
+		local dig = self.bat_digits[i]
+		local ch = txt:sub(i, i)
+		if i == 4 or ch ~= " " then
+			if i < 4 and self.bat_shown[i] ~= ch then
+				dig:InitTexture("ui_beef_nvg_bat_d" .. ch)
+				self.bat_shown[i] = ch
+			end
+			dig:SetTextureColor(GetARGB(blink_off and 70 or 250, r, g, b))
+			dig:Show(true)
+		else
+			dig:Show(false)
+		end
+	end
+	self.bat_panel:Show(true)
+end
+
+function UIBeefNVGGainHUD:HideBattery()
+	self.bat_panel:Show(false)
+end
+
+-----------------------------------------------------------------------------
+
+-- Que esta encendido: iluminador infrarrojo y/o termica
+function UIBeefNVGGainHUD:SetAux(ir, thermal)
+	self.aux:TextControl():SetText((ir and thermal) and "IR  TH" or (ir and "IR" or "TH"))
+	self.aux:Show(true)
+end
+
+function UIBeefNVGGainHUD:HideAux()
+	self.aux:Show(false)
+end
+
+local HUD = nil
+
+local function destroy_hud()
+	RemoveTimeEvent("bnvg_gain_hud", "hide")
+	if HUD then
+		get_hud():RemoveDialogToRender(HUD)
+		HUD = nil
+	end
+end
+
+local function get_hud_wnd()
+	if not db.actor then return nil end
+	if not HUD then
+		HUD = UIBeefNVGGainHUD()
+		get_hud():AddDialogToRender(HUD)
+	end
+	return HUD
+end
+
+-- step: nivel actual (1..steps), steps: numero de niveles, color: {r,g,b} 0..1
+function show_gain(step, steps, color)
+	if not get_hud_wnd() then return end
+	HUD:Set(step, steps, color)
+
+	RemoveTimeEvent("bnvg_gain_hud", "hide")
+	CreateTimeEvent("bnvg_gain_hud", "hide", SHOW_TIME, function()
+		if HUD then HUD:Hide() end
+		return true
+	end)
+end
+
+function hide_gain()
+	RemoveTimeEvent("bnvg_gain_hud", "hide")
+	if HUD then HUD:Hide() end
+end
+
+function show_battery(charge)
+	if not get_hud_wnd() then return end
+	HUD:SetBattery(charge)
+end
+
+function hide_battery()
+	if HUD then HUD:HideBattery() end
+end
+
+function show_aux(ir, thermal)
+	if not get_hud_wnd() then return end
+	HUD:SetAux(ir, thermal)
+end
+
+function hide_aux()
+	if HUD then HUD:HideAux() end
+end
+
+local function actor_on_net_destroy()
+	destroy_hud()
+end
+
+local function on_screen_resolution_changed()
+	destroy_hud() -- se recrea con el layout correcto en el proximo uso
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
+	RegisterScriptCallback("on_screen_resolution_changed", on_screen_resolution_changed)
+end

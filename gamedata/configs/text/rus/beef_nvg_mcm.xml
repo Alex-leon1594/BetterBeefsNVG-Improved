@@ -1,0 +1,815 @@
+<!-- 
+	Anomaly Modconfiguration Menu strings — Русский
+	
+-->
+
+<string_table>
+
+	<string id="ui_mcm_beef_nvg_title">
+		<text>Настройки ПНВ</text>
+	</string>	
+	
+	<string id="ui_mcm_beef_nvg_title_2">
+		<text>Совместимость с шейдерными 2D-прицелами</text>
+	</string>	
+	
+	<string id="ui_mcm_beef_nvg_title_color">
+		<text>Настройки цвета ПНВ</text>
+	</string>	
+	
+	<string id="ui_mcm_menu_beef_nvg">
+		<text>ПНВ Beef</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gain_max_mcm">
+		<text>Максимальное усиление ПНВ.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_max_mcm_desc">
+		<text>Более высокие значения дают больше «яркости», хотя в какой-то момент она достигнет предела. Рекомендуется настраивать при погоде cloudy_dark_2 в полночь.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_min_mcm">
+		<text>Минимальное усиление ПНВ.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_min_mcm_desc">
+		<text>Более низкие значения позволяют сильнее приглушить ПНВ — очень низкие значения даже позволят использовать ПНВ днём.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_offset_mcm">
+		<text>Смещение яркости мира.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_offset_mcm_desc">
+		<text>1.0 оставляет яркость мира без изменений, большие значения умножают яркость мира (но не источников света).</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gen1_washout_thresh_mcm">
+		<text>Пок. 1 Порог засветки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_washout_thresh_mcm_desc">
+		<text>Порог яркости для засветки ПНВ Пок. 1. Меньше = больше засветки.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_washout_thresh_mcm">
+		<text>Пок. 2 Порог засветки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_washout_thresh_mcm_desc">
+		<text>Порог яркости для засветки ПНВ Пок. 2. Меньше = больше засветки.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_washout_thresh_mcm">
+		<text>Пок. 3 Порог засветки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_washout_thresh_mcm_desc">
+		<text>Порог яркости для засветки ПНВ Пок. 3. Меньше = больше засветки.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_view_through_scope_mcm">
+		<text>Использовать ПНВ при прицеливании:</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_view_through_scope_mcm_desc">
+		<text>Если отмечено, ПНВ остаётся включённым при прицеливании. Если нет — персонаж автоматически выключит ПНВ при поднятии оружия.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_stays_pda_mcm">
+		<text>ПНВ остаётся включённым при просмотре КПК:</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_stays_pda_mcm_desc">
+		<text>Если не отмечено, ПНВ автоматически выключается при просмотре КПК.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_tubes_mcm">
+		<text>Конфигурация труб Пок. 1: (По умолч. одна по центру)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_tubes_mcm_desc">
+		<text>Выберите количество труб для ПНВ 1-го поколения.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gen2_tubes_mcm">
+		<text>Конфигурация труб Пок. 2: (По умолч. две по центру)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_tubes_mcm_desc">
+		<text>Выберите количество труб для ПНВ 2-го поколения.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_tubes_mcm">
+		<text>Конфигурация труб Пок. 3: (По умолч. четыре по центру)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_tubes_mcm_desc">
+		<text>Выберите количество труб для ПНВ 3-го поколения.</text>
+	</string>
+
+	<string id="ui_mcm_lst_single_centered">
+		<text>Одна труба, по центру</text>
+	</string>
+	<string id="ui_mcm_lst_single_left">
+		<text>Одна труба, слева</text>
+	</string>
+	<string id="ui_mcm_lst_single_right">
+		<text>Одна труба, справа</text>
+	</string>
+	<string id="ui_mcm_lst_dual_centered">
+		<text>Две трубы, по центру</text>
+	</string>
+	<string id="ui_mcm_lst_quad_centered">
+		<text>Четыре трубы, по центру</text>
+	</string>
+	<string id="ui_mcm_lst_quad_centered_classic">
+		<text>Четыре трубы, по центру (оригинал Beef's)</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gen1_mode_mcm">
+		<text>Фон наложения Пок. 1: (По умолч. без наложения)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_mode_mcm_desc">
+		<text>Выберите тип фонового наложения</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_mode_mcm">
+		<text>Фон наложения Пок. 2: (По умолч. размытое наложение)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_mode_mcm_desc">
+		<text>Выберите тип фонового наложения</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_mode_mcm">
+		<text>Фон наложения Пок. 3: (По умолч. чёрное наложение)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_mode_mcm_desc">
+		<text>Выберите тип фонового наложения</text>
+	</string>
+
+	<string id="ui_mcm_lst_blurred_background">
+		<text>Размытое наложение</text>
+	</string>
+	<string id="ui_mcm_lst_black_background">
+		<text>Чёрное наложение</text>
+	</string>
+	<string id="ui_mcm_lst_image_overlay">
+		<text>(Не реализовано) Наложение изображения</text>
+	</string>
+	<string id="ui_mcm_lst_clear_vision">
+		<text>Без наложения (чистый обзор)</text>
+	</string>
+
+	<string id="ui_mcm_lst_color_custom">
+		<text>Пользовательский (ползунки RGB)</text>
+	</string>
+	<string id="ui_mcm_lst_color_soft_green">
+		<text>Мягкий зелёный</text>
+	</string>
+	<string id="ui_mcm_lst_color_hard_green">
+		<text>Насыщенный зелёный</text>
+	</string>
+	<string id="ui_mcm_lst_color_blue_grey">
+		<text>Серо-голубой</text>
+	</string>
+	<string id="ui_mcm_lst_color_cyan">
+		<text>Бирюзовый</text>
+	</string>
+	<string id="ui_mcm_lst_color_white">
+		<text>Белый (Ч/Б)</text>
+	</string>
+	<string id="ui_mcm_lst_color_amber">
+		<text>Янтарный</text>
+	</string>
+	<string id="ui_mcm_lst_color_pure_green">
+		<text>Чистый зелёный</text>
+	</string>
+	<string id="ui_mcm_lst_color_muted_teal">
+		<text>Приглушённый бирюзовый</text>
+	</string>
+	<string id="ui_mcm_lst_color_pale_cyan">
+		<text>Бледно-голубой</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_preset_mcm">
+		<text>Цветовой пресет Пок. 1: (По умолч. чистый зелёный)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_preset_mcm_desc">
+		<text>Выберите цветовой пресет для ПНВ 1-го поколения. Выберите «Пользовательский» для использования ползунков RGB ниже.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_r_mcm">
+		<text>Пок. 1 — Красный</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_r_mcm_desc">
+		<text>Красный канал цвета ПНВ 1-го поколения (при пресете «Пользовательский»). Диапазон 0.0–1.0.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_g_mcm">
+		<text>Пок. 1 — Зелёный</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_g_mcm_desc">
+		<text>Зелёный канал цвета ПНВ 1-го поколения (при пресете «Пользовательский»). Диапазон 0.0–1.0.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_b_mcm">
+		<text>Пок. 1 — Синий</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_b_mcm_desc">
+		<text>Синий канал цвета ПНВ 1-го поколения (при пресете «Пользовательский»). Диапазон 0.0–1.0.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_preset_mcm">
+		<text>Цветовой пресет Пок. 2:</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_preset_mcm_desc">
+		<text>Выберите цветовой пресет для ПНВ 2-го поколения.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_r_mcm">
+		<text>Пок. 2 — Красный</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_r_mcm_desc">
+		<text>Красный канал цвета ПНВ 2-го поколения.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_g_mcm">
+		<text>Пок. 2 — Зелёный</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_g_mcm_desc">
+		<text>Зелёный канал цвета ПНВ 2-го поколения.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_b_mcm">
+		<text>Пок. 2 — Синий</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_b_mcm_desc">
+		<text>Синий канал цвета ПНВ 2-го поколения.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_preset_mcm">
+		<text>Цветовой пресет Пок. 3:</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_preset_mcm_desc">
+		<text>Выберите цветовой пресет для ПНВ 3-го поколения.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_r_mcm">
+		<text>Пок. 3 — Красный</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_r_mcm_desc">
+		<text>Красный канал цвета ПНВ 3-го поколения.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_g_mcm">
+		<text>Пок. 3 — Зелёный</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_g_mcm_desc">
+		<text>Зелёный канал цвета ПНВ 3-го поколения.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_b_mcm">
+		<text>Пок. 3 — Синий</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_b_mcm_desc">
+		<text>Синий канал цвета ПНВ 3-го поколения.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_title_near_blur">
+		<text>Размытие вблизи (модель оружия)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_mcm">
+		<text>Размытие вблизи Пок. 1</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_mcm_desc">
+		<text>Степень размытия модели оружия для ПНВ 1-го поколения. 0.0 = без размытия, 1.0 = максимум. По умолчанию 0.80.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_mcm">
+		<text>Размытие вблизи Пок. 2</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_mcm_desc">
+		<text>Степень размытия модели оружия для ПНВ 2-го поколения. 0.0 = без размытия, 1.0 = максимум. По умолчанию 0.80.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_mcm">
+		<text>Размытие вблизи Пок. 3</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_mcm_desc">
+		<text>Степень размытия модели оружия для ПНВ 3-го поколения. 0.0 = без размытия, 1.0 = максимум. По умолчанию 0.80.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_range_mcm">
+		<text>Дальность размытия Пок. 1 (метры)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_range_mcm_desc">
+		<text>На каком расстоянии действует размытие. 1 = только близкие объекты, 9 = далеко. По умолчанию 2.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_range_mcm">
+		<text>Дальность размытия Пок. 2 (метры)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_range_mcm_desc">
+		<text>На каком расстоянии действует размытие. 1 = только близкие объекты, 9 = далеко. По умолчанию 2.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm">
+		<text>Дальность размытия Пок. 3 (метры)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm_desc">
+		<text>На каком расстоянии действует размытие. 1 = только близкие объекты, 9 = далеко. По умолчанию 2.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_title_effects">
+		<text>Эффекты ПНВ (Блум, Ореол, Размытие)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_bloom_mcm">
+		<text>Сила блума Пок. 1</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_bloom_mcm_desc">
+		<text>Интенсивность свечения вокруг ярких областей. 0.0 = выкл., 1.0 = максимум. По умолчанию 1.0.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_bloom_mcm">
+		<text>Сила блума Пок. 2</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_bloom_mcm_desc">
+		<text>Интенсивность свечения вокруг ярких областей. 0.0 = выкл., 1.0 = максимум. По умолчанию 1.0.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_bloom_mcm">
+		<text>Сила блума Пок. 3</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_bloom_mcm_desc">
+		<text>Интенсивность свечения вокруг ярких областей. 0.0 = выкл., 1.0 = максимум. По умолчанию 0.4.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_halo_mcm">
+		<text>Пок. 1 Насыщенность блума</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_halo_mcm_desc">
+		<text>Цветное свечение вокруг ярких источников света. Только для одиночных/двойных труб. 0.0 = выкл., 1.0 = ярко. По умолчанию 0.6.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_halo_mcm">
+		<text>Пок. 2 Насыщенность блума</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_halo_mcm_desc">
+		<text>Цветное свечение вокруг ярких источников света. Только для одиночных/двойных труб. 0.0 = выкл., 1.0 = ярко. По умолчанию 0.6.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_halo_mcm">
+		<text>Пок. 3 Насыщенность блума</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_halo_mcm_desc">
+		<text>Цветное свечение вокруг ярких источников света. Только для одиночных/двойных труб. 0.0 = выкл., 1.0 = ярко. По умолчанию 0.0.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_image_blur_mcm">
+		<text>Размытие изображения Пок. 1</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_image_blur_mcm_desc">
+		<text>Общая мягкость изображения. 0.0 = чётко, 1.0 = полное размытие. Размытие вблизи накладывается сверху. По умолчанию 0.0.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_image_blur_mcm">
+		<text>Размытие изображения Пок. 2</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_image_blur_mcm_desc">
+		<text>Общая мягкость изображения. 0.0 = чётко, 1.0 = полное размытие. По умолчанию 0.0.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_image_blur_mcm">
+		<text>Размытие изображения Пок. 3</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_image_blur_mcm_desc">
+		<text>Общая мягкость изображения. 0.0 = чётко, 1.0 = полное размытие. По умолчанию 0.0.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_title_ingame">
+		<text>Панель настроек ПНВ в игре</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_config_key_mcm">
+		<text>Открыть панель настроек ПНВ (модификатор + клавиша)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_config_key_mcm_desc">
+		<text>Удерживайте клавишу-модификатор и нажмите эту клавишу. Сначала включите ПНВ. По умолчанию: Shift+M.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ui_modifier_mcm">
+		<text>Клавиша-модификатор панели настроек</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ui_modifier_mcm_desc">
+		<text>Какую клавишу-модификатор удерживать при нажатии горячей клавиши панели настроек. По умолчанию: Shift.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_brightness_steps_mcm">
+		<text>Количество уровней яркости</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_brightness_steps_mcm_desc">
+		<text>Сколько уровней яркости доступно (2 = только мин/макс, 9 = точная настройка). По умолчанию: 4.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_brightness_cycle_mcm">
+		<text>Режим переключения яркости</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_brightness_cycle_mcm_desc">
+		<text>Пинг-понг: яркость растёт, затем убывает. Цикл: яркость переходит с макс. на мин.</text>
+	</string>
+	<string id="ui_mcm_lst_brightness_pingpong">
+		<text>Пинг-понг</text>
+	</string>
+	<string id="ui_mcm_lst_brightness_wrap">
+		<text>Цикл</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_shader_scope_compat">
+		<text>Если у вас шейдерные 2D-прицелы, отметьте этот пункт</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_shader_scope_compat_desc">
+		<text>Из-за особенностей работы шейдеров, если у вас установлены шейдерные 2D-прицелы, необходимо отметить этот пункт.</text>
+	</string>
+
+	<!-- In-game UI slider labels -->
+	<string id="ui_nvg_lbl_washout">
+		<text>Порог засветки</text>
+	</string>
+	<string id="ui_nvg_lbl_near_blur">
+		<text>Размытие вблизи</text>
+	</string>
+	<string id="ui_nvg_lbl_near_blur_range">
+		<text>Дальность размытия</text>
+	</string>
+	<string id="ui_nvg_lbl_color_r">
+		<text>Цвет — Красный</text>
+	</string>
+	<string id="ui_nvg_lbl_color_g">
+		<text>Цвет — Зелёный</text>
+	</string>
+	<string id="ui_nvg_lbl_color_b">
+		<text>Цвет — Синий</text>
+	</string>
+	<string id="ui_nvg_lbl_bloom">
+		<text>Сила блума</text>
+	</string>
+	<string id="ui_nvg_lbl_halo">
+		<text>Насыщенность блума</text>
+	</string>
+	<string id="ui_nvg_lbl_image_blur">
+		<text>Размытие изображения</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_title_extras">
+		<text>Батарея, индикатор усиления и звуки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_mcm">
+		<text>Эффекты разряда батареи</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_mcm_desc">
+		<text>При низком заряде изображение темнеет и мерцает, а при полной разрядке плавно гаснет, а не выключается резко.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_threshold_mcm">
+		<text>Порог низкого заряда</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_threshold_mcm_desc">
+		<text>Заряд батареи (0.05 = 5%, 0.50 = 50%), ниже которого начинаются эффекты разряда. По умолчанию: 0.20.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_hud_mcm">
+		<text>Индикатор усиления</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_hud_mcm_desc">
+		<text>Кратко показывает текущий уровень яркости на экране при изменении усиления ПНВ.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_sound_fx_mcm">
+		<text>Писк трубки и щелчки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_sound_fx_mcm_desc">
+		<text>Писк электронно-оптического преобразователя при включении и выключении, и более высокий щелчок при увеличении усиления, более низкий при уменьшении.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_whine_volume_mcm">
+		<text>Громкость писка трубки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_whine_volume_mcm_desc">
+		<text>Громкость писка преобразователя. По умолчанию: 0.5.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gain_log_mcm">
+		<text>Логарифмическая шкала усиления</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_log_mcm_desc">
+		<text>Распределяет уровни яркости так, чтобы каждый шаг выглядел одинаково (0.5, 0.87, 1.5, 2.6 вместо 0.5, 1.2, 1.9, 2.6). Отключите для исходных линейных шагов.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_dazzle_mcm">
+		<text>Засветка от вспышек</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_dazzle_mcm_desc">
+		<text>Вспышки собственных выстрелов и взрывы, которые вас задели, кратковременно ослепляют ПНВ. Новые поколения восстанавливаются быстрее.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_battery_hud_mcm">
+		<text>Индикатор батареи</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_hud_mcm_desc">
+		<text>Показывает заряд батареи ПНВ внизу экрана, пока ПНВ включён: зелёный, жёлтый, оранжевый и красный по мере разряда. Почти разряженная батарея мигает.</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_off">
+		<text>Выкл.</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_always">
+		<text>Всегда</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_low">
+		<text>Только при низком заряде</text>
+	</string>
+
+
+	<string id="ui_mcm_beef_nvg_title_lens">
+		<text>Линза: дождь, запотевание и износ</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_rain_fx_mcm">
+		<text>Дождь на линзе</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_rain_fx_mcm_desc">
+		<text>Капли дождя попадают на линзу ПНВ под открытым небом. Под крышей они высыхают; если поднять и опустить прибор, капли стираются.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_fog_fx_mcm">
+		<text>Запотевание линзы</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_fog_fx_mcm_desc">
+		<text>Окуляр запотевает, когда вы запыхались или вошли в помещение с холода или из-под дождя.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_fx_strength_mcm">
+		<text>Сила дождя и запотевания</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_fx_strength_mcm_desc">
+		<text>Насколько сильны капли и запотевание. По умолчанию: 0.8.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_wear_rate_mcm">
+		<text>Скорость износа</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_wear_rate_mcm_desc">
+		<text>Взрывы, попадания в голову и работа при дневном свете изнашивают трубку: больше шума и постоянные чёрные пятна. Обслуживание: правый клик по ПНВ в инвентаре (1 транзисторы, 1 конденсаторы, 1 резисторы). 0 = без износа. По умолчанию: 1.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_preview_mcm">
+		<text>Просмотр эффектов линзы</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_preview_mcm_desc">
+		<text>Показывает выбранный эффект 30 секунд при включённом ПНВ, затем отключается. Чтобы отключить раньше, выберите «Нет» и примените или снимите ПНВ.</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_off">
+		<text>Нет</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_rain">
+		<text>Дождь</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_fog">
+		<text>Запотевание</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_wear">
+		<text>Износ</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_all">
+		<text>Всё</text>
+	</string>
+	<string id="st_bnvg_service">
+		<text>Обслужить оптику, износ</text>
+	</string>
+	<string id="st_bnvg_service_need">
+		<text>Нужны детали:</text>
+	</string>
+	<string id="st_bnvg_service_done">
+		<text>Оптика как новая.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_title_ir">
+		<text>Инфракрасная подсветка и тепловизор</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_key_mcm">
+		<text>Клавиша ИК-подсветки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_key_mcm_desc">
+		<text>Включает и выключает инфракрасную подсветку при работающем ПНВ. Освещает то, что перед вами, там, где усиливать нечего. Дополнительно расходует батарею и выключается вместе с ПНВ. По умолчанию: X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_mod_mcm">
+		<text>ИК-подсветка: доп. клавиша</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_strength_mcm">
+		<text>Мощность ИК-подсветки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_strength_mcm_desc">
+		<text>Насколько силён инфракрасный луч. По умолчанию: 0.7.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_key_mcm">
+		<text>Клавиша тепловизора</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_key_mcm_desc">
+		<text>Включает и выключает тепловой канал при работающем ПНВ: люди и мутанты в поле зрения выделяются теплом. Сквозь стены не видно. Дополнительно расходует батарею. По умолчанию: Shift + X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_mod_mcm">
+		<text>Тепловизор: доп. клавиша</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_gen_mcm">
+		<text>ПНВ с тепловизором</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_gen_mcm_desc">
+		<text>У каких приборов есть тепловой канал. По умолчанию: только 3-е поколение.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_style_mcm">
+		<text>Вид тепловизора</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_style_mcm_desc">
+		<text>Как выделяются тёплые тела: контур, заливка или всё вместе. По умолчанию: контур.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_color_mcm">
+		<text>Цвет тепловизора</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_drain_mcm">
+		<text>Доп. расход батареи</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_drain_mcm_desc">
+		<text>Расход батареи на ИК-подсветку и тепловизор. 0 = без доп. расхода. По умолчанию: 1.</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen3">
+		<text>Только 3-е поколение</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen2">
+		<text>2-е и 3-е поколения</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen1">
+		<text>Все</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_none">
+		<text>Никакие</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_outline">
+		<text>Контур</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_fill">
+		<text>Заливка</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_both">
+		<text>Контур и заливка</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_orange">
+		<text>Оранжевый</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_white">
+		<text>Белый</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_red">
+		<text>Красный</text>
+	</string>
+	<string id="st_bnvg_no_thermal">
+		<text>У этого прибора нет теплового канала.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_fire_mcm">
+		<text>Тепловизор: огонь</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_fire_mcm_desc">
+		<text>Костры и пламя тоже выделяются теплом. По умолчанию: включено.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_cool_mcm">
+		<text>Остывание трупов (секунды)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_cool_mcm_desc">
+		<text>За сколько времени труп теряет тепло. 0 = никогда. По умолчанию: 60.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_zombie_mcm">
+		<text>Холодные зомби</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_zombie_mcm_desc">
+		<text>Мутанты-зомби не излучают тепло, и тепловизор их не выделяет. Зомбированные сталкеры остаются тёплыми. По умолчанию: выключено.</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_iron">
+		<text>Тепловая камера</text>
+	</string>
+	<string id="st_bnvg_ui_title">
+		<text>НОЧНОЕ ВИДЕНИЕ</text>
+	</string>
+	<string id="st_bnvg_ui_tab_image">
+		<text>Изображение</text>
+	</string>
+	<string id="st_bnvg_ui_tab_view">
+		<text>Вид</text>
+	</string>
+	<string id="st_bnvg_ui_tab_ir">
+		<text>ИК / Тепло</text>
+	</string>
+	<string id="st_bnvg_ui_tab_lens">
+		<text>Линза</text>
+	</string>
+	<string id="st_bnvg_ui_brightness">
+		<text>Яркость</text>
+	</string>
+	<string id="st_bnvg_ui_brightness_desc">
+		<text>Те же уровни яркости, что и по короткому нажатию клавиши ПНВ.</text>
+	</string>
+	<string id="st_bnvg_ui_whiteout">
+		<text>Порог засветки</text>
+	</string>
+	<string id="st_bnvg_ui_bloom">
+		<text>Свечение</text>
+	</string>
+	<string id="st_bnvg_ui_bloom_sat">
+		<text>Цвет свечения</text>
+	</string>
+	<string id="st_bnvg_ui_image_blur">
+		<text>Размытие</text>
+	</string>
+	<string id="st_bnvg_ui_near_blur">
+		<text>Размытие вблизи</text>
+	</string>
+	<string id="st_bnvg_ui_near_range">
+		<text>Дальность размытия</text>
+	</string>
+	<string id="st_bnvg_ui_tubes">
+		<text>Трубы</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1">
+		<text>Одна</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1l">
+		<text>Одна, слева</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1r">
+		<text>Одна, справа</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_2">
+		<text>Две</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_4">
+		<text>Четыре</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_4c">
+		<text>Четыре, классика</text>
+	</string>
+	<string id="st_bnvg_ui_around">
+		<text>Вокруг труб</text>
+	</string>
+	<string id="st_bnvg_ui_around_desc">
+		<text>Что видно вне труб: размытие, чёрный фон или обычный вид.</text>
+	</string>
+	<string id="st_bnvg_ui_around_blur">
+		<text>Размыто</text>
+	</string>
+	<string id="st_bnvg_ui_around_black">
+		<text>Чёрное</text>
+	</string>
+	<string id="st_bnvg_ui_around_clear">
+		<text>Обычный вид</text>
+	</string>
+	<string id="st_bnvg_ui_color">
+		<text>Цвет</text>
+	</string>
+	<string id="st_bnvg_ui_color_desc">
+		<text>Выберите цвет или смешайте свой ползунками красного, зелёного и синего.</text>
+	</string>
+	<string id="st_bnvg_ui_red">
+		<text>Красный</text>
+	</string>
+	<string id="st_bnvg_ui_green">
+		<text>Зелёный</text>
+	</string>
+	<string id="st_bnvg_ui_blue">
+		<text>Синий</text>
+	</string>
+	<string id="st_bnvg_ui_ir">
+		<text>ИК-подсветка</text>
+	</string>
+	<string id="st_bnvg_ui_ir_power">
+		<text>Мощность подсветки</text>
+	</string>
+	<string id="st_bnvg_ui_thermal">
+		<text>Тепловизор</text>
+	</string>
+	<string id="st_bnvg_ui_th_style">
+		<text>Вид тепловизора</text>
+	</string>
+	<string id="st_bnvg_ui_th_color">
+		<text>Цвет тепловизора</text>
+	</string>
+	<string id="st_bnvg_ui_th_color_desc">
+		<text>Цвет людей и мутантов, которых выделяет тепловизор.</text>
+	</string>
+	<string id="st_bnvg_ui_th_fire">
+		<text>Огонь</text>
+	</string>
+	<string id="st_bnvg_ui_th_cool">
+		<text>Остывание трупов</text>
+	</string>
+	<string id="st_bnvg_ui_th_zombie">
+		<text>Холодные зомби</text>
+	</string>
+	<string id="st_bnvg_ui_never">
+		<text>Никогда</text>
+	</string>
+	<string id="st_bnvg_ui_th_gen">
+		<text>Доступно для</text>
+	</string>
+	<string id="st_bnvg_ui_drain">
+		<text>Доп. расход батареи</text>
+	</string>
+	<string id="st_bnvg_ui_rain">
+		<text>Дождь на линзе</text>
+	</string>
+	<string id="st_bnvg_ui_fog">
+		<text>Запотевание</text>
+	</string>
+	<string id="st_bnvg_ui_lens_power">
+		<text>Сила дождя и тумана</text>
+	</string>
+	<string id="st_bnvg_ui_wear">
+		<text>Скорость износа</text>
+	</string>
+	<string id="st_bnvg_ui_preview">
+		<text>Просмотр эффектов</text>
+	</string>
+	<string id="st_bnvg_ui_preview_desc">
+		<text>Показывает выбранный эффект 30 секунд. Чтобы отключить раньше, выберите «Нет».</text>
+	</string>
+	<string id="st_bnvg_ui_dazzle">
+		<text>Засветка вспышками</text>
+	</string>
+	<string id="st_bnvg_ui_bat_fx">
+		<text>Разряд батареи</text>
+	</string>
+	<string id="st_bnvg_ui_bat_hud">
+		<text>Индикатор батареи</text>
+	</string>
+	<string id="st_bnvg_ui_on">
+		<text>ВКЛ</text>
+	</string>
+	<string id="st_bnvg_ui_off">
+		<text>ВЫКЛ</text>
+	</string>
+	<string id="st_bnvg_ui_na">
+		<text>Недоступно</text>
+	</string>
+	<string id="st_bnvg_ui_reset">
+		<text>Сбросить страницу</text>
+	</string>
+	<string id="st_bnvg_ui_close">
+		<text>Закрыть</text>
+	</string>
+</string_table>

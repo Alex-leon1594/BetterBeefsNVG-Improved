@@ -1,0 +1,41 @@
+// De Campfire Visual Rework v1.9, con el calor de las llamas para BetterBeefsNVG
+#include "common.h"
+#include "bnvg_fire.h"
+
+struct v2p
+{
+	float2 tc0 : TEXCOORD0;
+	float4 c : COLOR0;
+	float fog : FOG;
+	float4 hpos : SV_Position;
+};
+
+float cfrw_lum(float3 c)
+{
+	return max(c.r, max(c.g, c.b));
+}
+
+bnvg_fire_out main(v2p I)
+{
+	float2 dx = ddx(I.tc0);
+	float2 dy = ddy(I.tc0);
+	float4 t = s_base.SampleGrad(smp_base, I.tc0, dx, dy);
+	float4 result = I.c * t;
+	clip(result.a - (0.01f / 255.0f));
+	result.a *= I.fog * I.fog;
+	float3 col = result.rgb * result.a;
+	float l0 = cfrw_lum(t.rgb);
+	float b1 = cfrw_lum(s_base.SampleGrad(smp_base, I.tc0, dx * 3.0f, dy * 3.0f).rgb);
+	float b2 = cfrw_lum(s_base.SampleGrad(smp_base, I.tc0, dx * 6.0f, dy * 6.0f).rgb);
+	float e = saturate((0.5f * (b1 + b2) - l0) * 2.0f);
+	float dark = saturate(e * 0.15f * saturate(I.c.a) * I.fog * I.fog);
+	float body = 0.03f * smoothstep(0.03f, 0.35f, l0) * saturate(I.c.a) * I.fog * I.fog;
+	col *= (1.0f - dark) * (1.0f + 4.0f * body);
+
+	bnvg_fire_out O;
+	O.color = float4(col, 1.0f - (1.0f - dark) * (1.0f - body));
+	O.heat = 0.0f;
+	if (bnvg_fire_on())
+		O.heat = float4(0.0f, bnvg_fire_heat(result.rgb) * saturate(result.a), 0.0f, 0.0f);
+	return O;
+}

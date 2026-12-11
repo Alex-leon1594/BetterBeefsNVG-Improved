@@ -1,0 +1,31 @@
+<w>
+	<!-- Indicador de ganancia de BetterBeefsNVG (x/width escalados para 16:9) -->
+	<gain_hud x="437" y="92" width="150" height="38" stretch="1">
+		<texture r="0" g="0" b="0" a="150">ui_beef_nvg_white</texture>
+	</gain_hud>
+	<gain_label x="0" y="3" width="150" height="16">
+		<text font="letterica16" r="200" g="255" b="200" a="255" align="c"/>
+	</gain_label>
+	<gain_bar x="7.5" y="22" width="135" height="9"/>
+	<gain_seg x="0" y="0" width="10" height="9" stretch="1">
+		<texture r="255" g="255" b="255" a="255">ui_beef_nvg_white</texture>
+	</gain_seg>
+	<!-- Bateria de la NVG: pila vertical y porcentaje digital, abajo en el centro (x/width escalados para 16:9).
+	     El contenido se coloca desde z_beefs_nvgs_hud.script -->
+	<bat_hud x="501.284" y="717.867" width="21.433" height="44.8" stretch="1">
+		<texture r="0" g="0" b="0" a="120">ui_beef_nvg_bat_panel</texture>
+	</bat_hud>
+	<bat_frame x="0" y="0" width="10" height="10" stretch="1">
+		<texture r="225" g="235" b="225" a="220">ui_beef_nvg_bat_frame</texture>
+	</bat_frame>
+	<bat_seg x="0" y="0" width="10" height="10" stretch="1">
+		<texture r="255" g="255" b="255" a="255">ui_beef_nvg_bat_seg</texture>
+	</bat_seg>
+	<bat_digit x="0" y="0" width="10" height="10" stretch="1">
+		<texture r="255" g="255" b="255" a="255">ui_beef_nvg_bat_d8</texture>
+	</bat_digit>
+	<!-- Iluminador infrarrojo y termica encendidos, encima de la bateria -->
+	<aux_hud x="437" y="698" width="150" height="16">
+		<text font="letterica16" r="225" g="235" b="225" a="230" align="c"/>
+	</aux_hud>
+</w>

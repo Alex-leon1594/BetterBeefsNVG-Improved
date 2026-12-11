@@ -1,0 +1,240 @@
+-- If you don't use MCM, change your defaults from here.
+local defaults = {
+	["nvg_gain_max_mcm"] = 2.0,
+	["nvg_gain_min_mcm"] = 0.5,
+	["nvg_gain_offset_mcm"] = 1.0,
+	-- Brightness step count (2-9)
+	["nvg_brightness_steps_mcm"] = 4,
+	-- Brightness cycling mode: 0=ping-pong, 1=wrap-around
+	["nvg_brightness_cycle_mcm"] = 0,
+	-- Escala de brillo: true = logaritmica (pasos uniformes a la vista), false = lineal (original)
+	["nvg_gain_log_mcm"] = true,
+	-- Washout threshold per generation (0.05-0.50, step 0.05)
+	["nvg_gen1_washout_thresh_mcm"] = 0.20,
+	["nvg_gen2_washout_thresh_mcm"] = 0.10,
+	["nvg_gen3_washout_thresh_mcm"] = 0.10,
+	-- Backward compat: old single key (used by older FDDA patches)
+	["nvg_washout_thresh_mcm"] = 0.10,
+	["nvg_view_through_scope_mcm"] = true,  -- igual que el def del MCM
+	["nvg_stays_pda_mcm"] = true,
+	["shader_scope_compat"] = false,
+	["nvg_gen1_tubes_mcm"] = 1.0,
+	["nvg_gen2_tubes_mcm"] = 2.0,
+	["nvg_gen3_tubes_mcm"] = 4.0,
+	["nvg_gen1_mode_mcm"] = 3.0,
+	["nvg_gen2_mode_mcm"] = 0.0,
+	["nvg_gen3_mode_mcm"] = 1.0,
+	-- Color presets: 0=Custom, 1=Soft Green, 2=Hard Green, 3=Blue-Grey, 4=Cyan, 5=White, 6=Amber, 7=Pure Green, 8=Muted Teal, 9=Pale Cyan
+	["nvg_gen1_color_preset_mcm"] = 7.0,
+	["nvg_gen2_color_preset_mcm"] = 8.0,
+	["nvg_gen3_color_preset_mcm"] = 9.0,
+	-- Custom RGB per gen (used when preset = 0 / Custom)
+	["nvg_gen1_color_r_mcm"] = 0.10,
+	["nvg_gen1_color_g_mcm"] = 0.75,
+	["nvg_gen1_color_b_mcm"] = 0.10,
+	["nvg_gen2_color_r_mcm"] = 0.35,
+	["nvg_gen2_color_g_mcm"] = 0.65,
+	["nvg_gen2_color_b_mcm"] = 0.50,
+	["nvg_gen3_color_r_mcm"] = 0.55,
+	["nvg_gen3_color_g_mcm"] = 0.75,
+	["nvg_gen3_color_b_mcm"] = 0.75,
+	-- Near blur per generation (0.0 = no blur, 1.0 = max blur on close objects)
+	["nvg_gen1_near_blur_mcm"] = 1.00,
+	["nvg_gen2_near_blur_mcm"] = 0.80,
+	["nvg_gen3_near_blur_mcm"] = 0.80,
+	-- Near blur range per generation (meters — how far the blur reaches, 1-9)
+	["nvg_gen1_near_blur_range_mcm"] = 8,
+	["nvg_gen2_near_blur_range_mcm"] = 2,
+	["nvg_gen3_near_blur_range_mcm"] = 2,
+	-- Bloom strength per generation (0.0 = no bloom, 1.0 = full bloom)
+	["nvg_gen1_bloom_mcm"] = 1.0,
+	["nvg_gen2_bloom_mcm"] = 1.0,
+	["nvg_gen3_bloom_mcm"] = 0.4,
+	-- Bloom saturation per generation (0.0 = white bloom, 1.0 = fully NVG-colored bloom)
+	["nvg_gen1_halo_mcm"] = 1.0,
+	["nvg_gen2_halo_mcm"] = 0.6,
+	["nvg_gen3_halo_mcm"] = 0.0,
+	-- Image blur per generation (0.0 = sharp, 1.0 = full half-res blur)
+	["nvg_gen1_image_blur_mcm"] = 0.5,
+	["nvg_gen2_image_blur_mcm"] = 0.0,
+	["nvg_gen3_image_blur_mcm"] = 0.0,
+	-- Fase 1: bateria baja, indicador de ganancia y sonidos
+	["nvg_battery_fx_mcm"] = true,
+	["nvg_battery_fx_threshold_mcm"] = 0.20,
+	["nvg_gain_hud_mcm"] = true,
+	["nvg_sound_fx_mcm"] = true,
+	["nvg_whine_volume_mcm"] = 0.5,
+	-- Bateria en pantalla y deslumbramiento
+	["nvg_battery_hud_mcm"] = 1,
+	["nvg_dazzle_mcm"] = true,
+	-- Fase 3: lluvia, vaho y desgaste
+	["nvg_rain_fx_mcm"] = true,
+	["nvg_fog_fx_mcm"] = true,
+	["nvg_lens_fx_strength_mcm"] = 0.8,
+	["nvg_wear_rate_mcm"] = 1.0,
+	["nvg_lens_preview_mcm"] = 0,
+	-- Fase 4: iluminador infrarrojo y fusion termica
+	["nvg_ir_key_mcm"] = DIK_keys.DIK_X,
+	["nvg_ir_mod_mcm"] = 0,
+	["nvg_ir_strength_mcm"] = 0.7,
+	["nvg_thermal_key_mcm"] = DIK_keys.DIK_X,
+	["nvg_thermal_mod_mcm"] = 1,
+	["nvg_thermal_gen_mcm"] = 3,
+	["nvg_thermal_style_mcm"] = 0,
+	["nvg_thermal_color_mcm"] = 0,
+	["nvg_thermal_fire_mcm"] = true,
+	["nvg_thermal_cool_mcm"] = 60,
+	["nvg_thermal_zombie_mcm"] = false,
+	["nvg_ir_drain_mcm"] = 1.0,
+	-- In-game settings keybind
+	["nvg_config_key_mcm"] = DIK_keys.DIK_M,
+	-- Modifier key for UI hotkey: 0=none, 1=shift, 2=ctrl, 3=alt
+	["nvg_ui_modifier_mcm"] = 1
+}
+
+function get_config(key)
+    if ui_mcm then
+        local val = ui_mcm.get("beef_nvg/"..key)
+        if val ~= nil then return val end
+    end
+    return defaults[key]
+end
+
+function get_default(key)
+    return defaults[key]
+end
+
+function set_config(key, value)
+    if ui_mcm then ui_mcm.set("beef_nvg/"..key, value) end
+end
+
+-- Cambia una opcion sin guardar en disco; save_config lo hace al terminar
+function store_config(key, value)
+    if ui_mcm then axr_main.config:w_value("mcm", "beef_nvg/"..key, value) end
+end
+
+function save_config()
+    if ui_mcm then axr_main.config:save() end
+end
+
+function on_mcm_load()
+    op = { id= "beef_nvg",sh=true ,gr={
+            {id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title",size= {512,50},spacing= 20 },
+			{id = "nvg_gain_max_mcm", type = "track", val = 2, min=1.0,max=3.0,step=0.1, def = 2.0},
+            {id = "nvg_gain_min_mcm", type = "track", val = 2, min=0.1,max=0.9,step=0.1, def = 0.5},
+			{id = "nvg_gain_offset_mcm", type = "track", val = 2, min=0.5,max=3.0,step=0.1, def = 1.0},
+			{id = "nvg_brightness_steps_mcm", type = "track", val = 2, min=2,max=9,step=1, def = 4},
+			{id = "nvg_brightness_cycle_mcm", type = ui_mcm.kb_mod_radio, val = 2, def = 0,
+				content = {
+					{0,"brightness_pingpong"},
+					{1,"brightness_wrap"}
+				}},
+			{id = "nvg_gain_log_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_gen1_washout_thresh_mcm", type = "track", val = 2, min=0.05,max=0.50,step=0.05, def = 0.20},
+			{id = "nvg_gen2_washout_thresh_mcm", type = "track", val = 2, min=0.05,max=0.50,step=0.05, def = 0.10},
+			{id = "nvg_gen3_washout_thresh_mcm", type = "track", val = 2, min=0.05,max=0.50,step=0.05, def = 0.10},
+			{id = "nvg_view_through_scope_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_stays_pda_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_gen1_tubes_mcm", type = "list", val = 2, content={ {1.0,"single_centered"} , {1.1,"single_left"}, {1.2,"single_right"}, {2.0,"dual_centered"}, {4.0,"quad_centered"}, {4.1,"quad_centered_classic"}}, def=1.0},
+			{id = "nvg_gen2_tubes_mcm", type = "list", val = 2, content={ {1.0,"single_centered"} , {1.1,"single_left"}, {1.2,"single_right"}, {2.0,"dual_centered"}, {4.0,"quad_centered"}, {4.1,"quad_centered_classic"}}, def=2.0},
+			{id = "nvg_gen3_tubes_mcm", type = "list", val = 2, content={ {1.0,"single_centered"} , {1.1,"single_left"}, {1.2,"single_right"}, {2.0,"dual_centered"}, {4.0,"quad_centered"}, {4.1,"quad_centered_classic"}}, def=4.0},
+			{id = "nvg_gen1_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}}, def=3.0},
+			{id = "nvg_gen2_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}}, def=0.0},
+			{id = "nvg_gen3_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}}, def=1.0},
+			-- Color Settings
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_color",size= {512,50},spacing= 20 },
+			-- Gen 1 Color
+			{id = "nvg_gen1_color_preset_mcm", type = "list", val = 2, content={
+				{0.0,"color_custom"}, {1.0,"color_soft_green"}, {2.0,"color_hard_green"},
+				{3.0,"color_blue_grey"}, {4.0,"color_cyan"}, {5.0,"color_white"}, {6.0,"color_amber"},
+				{7.0,"color_pure_green"}, {8.0,"color_muted_teal"}, {9.0,"color_pale_cyan"}
+			}, def=7.0},
+			{id = "nvg_gen1_color_r_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.10},
+			{id = "nvg_gen1_color_g_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.75},
+			{id = "nvg_gen1_color_b_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.10},
+			-- Gen 2 Color
+			{id = "nvg_gen2_color_preset_mcm", type = "list", val = 2, content={
+				{0.0,"color_custom"}, {1.0,"color_soft_green"}, {2.0,"color_hard_green"},
+				{3.0,"color_blue_grey"}, {4.0,"color_cyan"}, {5.0,"color_white"}, {6.0,"color_amber"},
+				{7.0,"color_pure_green"}, {8.0,"color_muted_teal"}, {9.0,"color_pale_cyan"}
+			}, def=8.0},
+			{id = "nvg_gen2_color_r_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.35},
+			{id = "nvg_gen2_color_g_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.65},
+			{id = "nvg_gen2_color_b_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.50},
+			-- Gen 3 Color
+			{id = "nvg_gen3_color_preset_mcm", type = "list", val = 2, content={
+				{0.0,"color_custom"}, {1.0,"color_soft_green"}, {2.0,"color_hard_green"},
+				{3.0,"color_blue_grey"}, {4.0,"color_cyan"}, {5.0,"color_white"}, {6.0,"color_amber"},
+				{7.0,"color_pure_green"}, {8.0,"color_muted_teal"}, {9.0,"color_pale_cyan"}
+			}, def=9.0},
+			{id = "nvg_gen3_color_r_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.55},
+			{id = "nvg_gen3_color_g_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.75},
+			{id = "nvg_gen3_color_b_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.75},
+			-- Near Blur Settings
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_near_blur",size= {512,50},spacing= 20 },
+			{id = "nvg_gen1_near_blur_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 1.00},
+			{id = "nvg_gen2_near_blur_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.80},
+			{id = "nvg_gen3_near_blur_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.05, def = 0.80},
+			{id = "nvg_gen1_near_blur_range_mcm", type = "track", val = 2, min=1,max=9,step=1, def = 8},
+			{id = "nvg_gen2_near_blur_range_mcm", type = "track", val = 2, min=1,max=9,step=1, def = 2},
+			{id = "nvg_gen3_near_blur_range_mcm", type = "track", val = 2, min=1,max=9,step=1, def = 2},
+			-- Bloom & Halo & Image Blur Settings
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_effects",size= {512,50},spacing= 20 },
+			{id = "nvg_gen1_bloom_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 1.0},
+			{id = "nvg_gen2_bloom_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 1.0},
+			{id = "nvg_gen3_bloom_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 0.4},
+			{id = "nvg_gen1_halo_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 1.0},
+			{id = "nvg_gen2_halo_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 0.6},
+			{id = "nvg_gen3_halo_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 0.0},
+			{id = "nvg_gen1_image_blur_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 0.5},
+			{id = "nvg_gen2_image_blur_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 0.0},
+			{id = "nvg_gen3_image_blur_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 0.0},
+			-- Battery / indicator / sounds
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_extras",size= {512,50},spacing= 20 },
+			{id = "nvg_battery_fx_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_battery_fx_threshold_mcm", type = "track", val = 2, min=0.05,max=0.50,step=0.05, def = 0.20},
+			{id = "nvg_gain_hud_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_sound_fx_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_whine_volume_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 0.5},
+			{id = "nvg_battery_hud_mcm", type = "list", val = 2, content={ {0,"battery_hud_off"}, {1,"battery_hud_always"}, {2,"battery_hud_low"} }, def=1},
+			{id = "nvg_dazzle_mcm", type = "check", val = 1, def=true},
+			-- Lens: rain, fog and wear
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_lens",size= {512,50},spacing= 20 },
+			{id = "nvg_rain_fx_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_fog_fx_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_lens_fx_strength_mcm", type = "track", val = 2, min=0.1,max=1.0,step=0.1, def = 0.8},
+			{id = "nvg_wear_rate_mcm", type = "track", val = 2, min=0.0,max=3.0,step=0.1, def = 1.0},
+			{id = "nvg_lens_preview_mcm", type = "list", val = 2, content={ {0,"lens_preview_off"}, {1,"lens_preview_rain"}, {2,"lens_preview_fog"}, {3,"lens_preview_wear"}, {4,"lens_preview_all"} }, def=0},
+			-- Infrared illuminator and thermal fusion
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_ir",size= {512,50},spacing= 20 },
+			{id = "nvg_ir_key_mcm", type = "key_bind", val = 2, def = DIK_keys.DIK_X},
+			{id = "nvg_ir_mod_mcm", type = ui_mcm.kb_mod_radio, val = 2, def = 0, hint = "mcm_kb_modifier",
+				content = { {0,"mcm_kb_mod_none"}, {1,"mcm_kb_mod_shift"}, {2,"mcm_kb_mod_ctrl"}, {3,"mcm_kb_mod_alt"} }},
+			{id = "nvg_ir_strength_mcm", type = "track", val = 2, min=0.1,max=1.0,step=0.1, def = 0.7},
+			{id = "nvg_thermal_key_mcm", type = "key_bind", val = 2, def = DIK_keys.DIK_X},
+			{id = "nvg_thermal_mod_mcm", type = ui_mcm.kb_mod_radio, val = 2, def = 1, hint = "mcm_kb_modifier",
+				content = { {0,"mcm_kb_mod_none"}, {1,"mcm_kb_mod_shift"}, {2,"mcm_kb_mod_ctrl"}, {3,"mcm_kb_mod_alt"} }},
+			{id = "nvg_thermal_gen_mcm", type = "list", val = 2, content={ {3,"thermal_gen3"}, {2,"thermal_gen2"}, {1,"thermal_gen1"}, {4,"thermal_none"} }, def=3},
+			{id = "nvg_thermal_style_mcm", type = "list", val = 2, content={ {0,"thermal_outline"}, {1,"thermal_fill"}, {2,"thermal_both"} }, def=0},
+			{id = "nvg_thermal_color_mcm", type = "list", val = 2, content={ {0,"thermal_orange"}, {1,"thermal_white"}, {2,"thermal_red"}, {3,"thermal_iron"} }, def=0},
+			{id = "nvg_thermal_fire_mcm", type = "check", val = 1, def=true},
+			{id = "nvg_thermal_cool_mcm", type = "track", val = 2, min=0,max=300,step=15, def = 60},
+			{id = "nvg_thermal_zombie_mcm", type = "check", val = 1, def=false},
+			{id = "nvg_ir_drain_mcm", type = "track", val = 2, min=0.0,max=3.0,step=0.1, def = 1.0},
+			-- In-game Settings Key
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_ingame",size= {512,50},spacing= 20 },
+			{id = "nvg_config_key_mcm", type = "key_bind", val = 2, def = DIK_keys.DIK_M},
+			{id = "nvg_ui_modifier_mcm", type = ui_mcm.kb_mod_radio, val = 2, def = 1, hint = "mcm_kb_modifier",
+				content = {
+					{0,"mcm_kb_mod_none"},
+					{1,"mcm_kb_mod_shift"},
+					{2,"mcm_kb_mod_ctrl"},
+					{3,"mcm_kb_mod_alt"}
+				}},
+			-- Shader Scope Compat
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_2",size= {512,50},spacing= 20 },
+			{id = "shader_scope_compat", type = "check", val = 1, def=false}
+	  }
+    }
+    return op
+end

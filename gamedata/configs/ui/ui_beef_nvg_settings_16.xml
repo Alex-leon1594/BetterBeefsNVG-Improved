@@ -1,0 +1,59 @@
+<w>
+	<!-- Menu de BetterBeefsNVG (Mayus + M). Panel de 600x740 px a 1440p; el contenido lo coloca z_beefs_nvgs_ui.script -->
+	<menu x="760" y="186.667" width="240" height="394.667" stretch="1">
+		<texture r="8" g="11" b="10" a="225">ui_beef_nvg_white</texture>
+	</menu>
+	<page x="0" y="0" width="240" height="240"/>
+	<fill x="0" y="0" width="10" height="10" stretch="1">
+		<texture r="255" g="255" b="255" a="255">ui_beef_nvg_white</texture>
+	</fill>
+	<t_title x="0" y="0" width="144" height="17.067">
+		<text font="letterica18" r="226" g="230" b="228" a="255" align="l" vert_align="c"/>
+	</t_title>
+	<t_gen x="0" y="0" width="72" height="17.067">
+		<text font="letterica18" r="226" g="230" b="228" a="255" align="r" vert_align="c"/>
+	</t_gen>
+	<t_tab x="0" y="0" width="55.2" height="19.2">
+		<text font="letterica16" r="226" g="230" b="228" a="255" align="c" vert_align="c"/>
+	</t_tab>
+	<t_label x="0" y="0" width="83.2" height="17.067">
+		<text font="letterica16" r="226" g="230" b="228" a="255" align="l" vert_align="c"/>
+	</t_label>
+	<t_num x="0" y="0" width="32" height="17.067">
+		<text font="letterica16" r="226" g="230" b="228" a="255" align="r" vert_align="c"/>
+	</t_num>
+	<t_value x="0" y="0" width="105.6" height="17.067">
+		<text font="letterica16" r="226" g="230" b="228" a="255" align="c" vert_align="c"/>
+	</t_value>
+	<t_arrow x="0" y="0" width="14.4" height="17.067">
+		<text font="letterica16" r="226" g="230" b="228" a="255" align="c" vert_align="c"/>
+	</t_arrow>
+	<t_toggle x="0" y="0" width="44" height="17.067">
+		<text font="letterica16" r="226" g="230" b="228" a="255" align="c" vert_align="c"/>
+	</t_toggle>
+	<t_action x="0" y="0" width="108" height="19.2">
+		<text font="letterica16" r="226" g="230" b="228" a="255" align="c" vert_align="c"/>
+	</t_action>
+	<t_desc x="0" y="0" width="220.8" height="48">
+		<text font="letterica16" r="226" g="230" b="228" a="255" align="l" complex_mode="1" vert_align="t"/>
+	</t_desc>
+	<b_tab x="0" y="0" width="55.2" height="19.2" stretch="1">
+		<texture>ui_beef_nvg_clear</texture>
+	</b_tab>
+	<b_arrow x="0" y="0" width="14.4" height="17.067" stretch="1">
+		<texture>ui_beef_nvg_btn</texture>
+	</b_arrow>
+	<b_value x="0" y="0" width="105.6" height="17.067" stretch="1">
+		<texture>ui_beef_nvg_btn</texture>
+	</b_value>
+	<b_toggle x="0" y="0" width="44" height="17.067" stretch="1">
+		<texture>ui_beef_nvg_clear</texture>
+	</b_toggle>
+	<b_swatch x="0" y="0" width="13.6" height="17.067" stretch="1">
+		<texture>ui_beef_nvg_clear</texture>
+	</b_swatch>
+	<b_action x="0" y="0" width="108" height="19.2" stretch="1">
+		<texture>ui_beef_nvg_btn</texture>
+	</b_action>
+	<track x="0" y="0" width="100" height="16" step="0.05"/>
+</w>

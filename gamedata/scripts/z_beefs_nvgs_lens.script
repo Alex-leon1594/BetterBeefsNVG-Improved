@@ -1,0 +1,271 @@
+-----------------------------------------------------------------------------
+--		BetterBeefsNVG - FASE 3: estado de la lente
+--		Lluvia y vaho sobre la optica, y desgaste de cada NVG.
+--
+--		z_beefs_nvgs llama a update() cada 200 ms con la NVG encendida y lee
+--		get_packed() al enviar los parametros al shader.
+-----------------------------------------------------------------------------
+
+-- Opciones del MCM
+local rain_on, fog_on = true, true
+local strength = 0.8			-- intensidad de gotas y vaho (0.1-1)
+local wear_rate = 1.0			-- velocidad de desgaste (0 = sin desgaste)
+
+-- Estado (0-1)
+local rain, fog = 0, 0
+local fog_pulse = 0				-- vaho al entrar a cubierto viniendo del frio
+local pulse_ready_tg = 0
+local outdoors = nil			-- true/false, nil = todavia no se sabe
+local wear = {}					-- [id de la NVG] = desgaste 0-1
+local last_tg = nil
+local last_hit_tg = 0
+
+-- Vista previa desde el MCM
+local PREVIEW_TIME = 30			-- segundos de juego con las NVG puestas
+local preview, preview_left = 0, 0
+local preview_shown = false		-- ya se ha visto con las NVG puestas
+
+-- Ultimos valores enviados al shader (0-99)
+local q_rain, q_fog, q_wear = 0, 0, 0
+
+-- Desgaste por suceso
+local WEAR_EXPLOSION = 0.025
+local WEAR_HEAD_HIT = 0.02
+local WEAR_SHOT = 0.0001
+local WEAR_SUN_TIME = 4 * 3600	-- segundos reales encendida a pleno sol para gastarla del todo
+
+-- Piezas que consume el mantenimiento
+local SERVICE_PARTS = { "prt_i_transistors", "prt_i_capacitors", "prt_i_resistors" }
+local SERVICE_MIN = 0.05		-- por debajo de este desgaste no hace falta
+
+local function clamp01(v)
+	return math.max(0, math.min(1, v))
+end
+
+local function approach(v, target, up, down)
+	if v < target then return math.min(target, v + up) end
+	return math.max(target, v - down)
+end
+
+local function equipped_nvg()
+	local torch = db.actor and db.actor:item_in_slot(10)
+	if torch and ini_sys:r_string_ex(torch:section(), "nv_effect") then return torch end
+end
+
+local function add_wear(amount)
+	if wear_rate <= 0 then return end
+	local nvg = equipped_nvg()
+	if not nvg then return end
+	local id = nvg:id()
+	wear[id] = clamp01((wear[id] or 0) + amount * wear_rate)
+end
+
+local function nvg_on()
+	return item_device and item_device.nv_state
+end
+
+-- La opcion del MCM se queda marcada mientras dura la vista previa: si volviera a "No" en
+-- el acto, elegir "No" no seria un cambio y el MCM no avisaria para apagarla
+local function stop_preview()
+	preview, preview_left, preview_shown = 0, 0, false
+	if z_beefs_nvgs_mcm then z_beefs_nvgs_mcm.set_config("nvg_lens_preview_mcm", 0) end
+end
+
+-----------------------------------------------------------------------------
+--		Interfaz con z_beefs_nvgs
+-----------------------------------------------------------------------------
+
+-- Al encender: lente limpia (al subirlas y bajarlas se les quita el agua)
+function on_nvg_enabled()
+	rain, fog, fog_pulse = 0, 0, 0
+	last_tg = nil
+end
+
+-- Con las NVG quitadas: se acaba la vista previa, si ya se estaba viendo
+function on_nvg_off()
+	if preview_shown then stop_preview() end
+end
+
+-- Fogonazo propio
+function on_shot()
+	add_wear(WEAR_SHOT)
+end
+
+-- gotas, vaho y desgaste cuantizados a 0-99
+function get_packed()
+	return q_rain, q_fog, q_wear
+end
+
+local function quantize()
+	local r, f, w = rain * strength, fog * strength, 0
+	if not rain_on then r = 0 end
+	if not fog_on then f = 0 end
+	if wear_rate > 0 then
+		local nvg = equipped_nvg()
+		w = nvg and wear[nvg:id()] or 0
+	end
+	if preview > 0 then
+		if preview == 1 or preview == 4 then r = 1 end
+		if preview == 2 or preview == 4 then f = 0.7 end
+		if preview == 3 or preview == 4 then w = 0.6 end
+	end
+	local q = function(v) return math.floor(clamp01(v) * 99 + 0.5) end
+	r, f, w = q(r), q(f), q(w)
+	local changed = r ~= q_rain or f ~= q_fog or w ~= q_wear
+	q_rain, q_fog, q_wear = r, f, w
+	return changed
+end
+
+-- Devuelve true si hay que reenviar los parametros al shader
+function update()
+	if not db.actor then return false end
+	local tg = time_global()
+	local dt = last_tg and math.max(0, math.min((tg - last_tg) / 1000, 1)) or 0
+	last_tg = tg
+
+	local factor = level.rain_factor() or 0
+	local hemi = level.rain_hemi and level.rain_hemi() or 1	-- cielo visible: ~0 bajo techo
+	local hour = level.get_time_hours()
+
+	-- Dentro o fuera, con margen para que no oscile en un porche
+	local was_out = outdoors
+	if hemi > 0.20 then outdoors = true
+	elseif hemi < 0.10 then outdoors = false end
+
+	-- GOTAS
+	local wet = outdoors and factor > 0.05
+	rain = approach(rain, wet and clamp01(0.25 + factor * 0.9) or 0, dt / 10, dt / 15)
+
+	-- VAHO: al quedarte sin aliento, o al entrar a cubierto con frio o lluvia
+	if was_out and outdoors == false and tg > pulse_ready_tg
+		and (factor > 0.1 or hour < 7 or hour >= 21) then
+		fog_pulse = 0.7
+		pulse_ready_tg = tg + 60000
+	end
+	local breath = clamp01((0.35 - db.actor.power) / 0.35) * 0.75
+	fog = approach(fog, math.max(breath, fog_pulse), dt / 5, dt / 9)
+	fog_pulse = math.max(0, fog_pulse - dt / 25)
+
+	-- DESGASTE: los tubos sufren con la luz del dia
+	if outdoors and hour >= 8 and hour < 19 and factor < 0.3 then
+		add_wear(dt / WEAR_SUN_TIME)
+	end
+
+	if preview > 0 then
+		preview_shown = true
+		preview_left = preview_left - dt
+		if preview_left <= 0 then stop_preview() end
+	end
+
+	return quantize()
+end
+
+-----------------------------------------------------------------------------
+--		Golpes
+-----------------------------------------------------------------------------
+
+function actor_on_before_hit(shit, bone_id, flags)
+	if not (nvg_on() and shit) or (flags and flags.ret_value == false) then return end
+	local tg = time_global()
+	if tg < last_hit_tg + 400 then return end
+	if shit.type == hit.explosion then
+		last_hit_tg = tg
+		add_wear(WEAR_EXPLOSION)
+	elseif bone_id and bone_id >= 14 and bone_id <= 19
+		and (shit.type == hit.fire_wound or shit.type == hit.wound or shit.type == hit.strike) then
+		last_hit_tg = tg
+		add_wear(WEAR_HEAD_HIT)
+	end
+end
+
+-----------------------------------------------------------------------------
+--		Mantenimiento: clic derecho sobre la NVG en el inventario
+-----------------------------------------------------------------------------
+
+local function service_needed(obj)
+	if not obj or wear_rate <= 0 then return false end
+	local p = obj:parent()
+	if not (p and p:id() == AC_ID) then return false end
+	if not ini_sys:r_string_ex(obj:section(), "nv_effect") then return false end
+	return (wear[obj:id()] or 0) >= SERVICE_MIN
+end
+
+local function service_name(obj)
+	if not service_needed(obj) then return end
+	return string.format("%s (%d%%)", game.translate_string("st_bnvg_service"),
+		math.floor(wear[obj:id()] * 100 + 0.5))
+end
+
+local function service_action(obj)
+	if not service_needed(obj) then return end
+	local found, missing = {}, {}
+	for _, sec in ipairs(SERVICE_PARTS) do
+		if ini_sys:section_exist(sec) then
+			local part = db.actor:object(sec)
+			if part then
+				found[#found + 1] = part
+			else
+				missing[#missing + 1] = game.translate_string(ini_sys:r_string_ex(sec, "inv_name") or sec)
+			end
+		end
+	end
+	if #missing > 0 then
+		actor_menu.set_msg(1, game.translate_string("st_bnvg_service_need") .. " " .. table.concat(missing, ", "), 5)
+		return
+	end
+	for _, part in ipairs(found) do alife_release(part) end
+	wear[obj:id()] = nil
+	utils_obj.play_sound("interface\\inv_repair_outfit")
+	actor_menu.set_msg(1, game.translate_string("st_bnvg_service_done"), 4)
+	if nvg_on() and quantize() and z_beefs_nvgs then z_beefs_nvgs.update_nvgs() end
+end
+
+-----------------------------------------------------------------------------
+--		Registro
+-----------------------------------------------------------------------------
+
+local function cfg(key, default)
+	local v = z_beefs_nvgs_mcm and z_beefs_nvgs_mcm.get_config(key)
+	if v == nil then return default end
+	return v
+end
+
+function on_option_change()
+	rain_on = cfg("nvg_rain_fx_mcm", true)
+	fog_on = cfg("nvg_fog_fx_mcm", true)
+	strength = cfg("nvg_lens_fx_strength_mcm", 0.8)
+	wear_rate = cfg("nvg_wear_rate_mcm", 1.0)
+	local p = math.floor(cfg("nvg_lens_preview_mcm", 0) + 0.5)
+	-- Solo si ha cambiado: tocar otra opcion no reinicia la cuenta
+	if p ~= preview then
+		preview, preview_left, preview_shown = p, PREVIEW_TIME, false
+	end
+end
+
+local function server_entity_on_unregister(se_obj)
+	if se_obj then wear[se_obj.id] = nil end
+end
+
+local function save_state(m_data)
+	m_data.bnvg_lens = { wear = wear }
+end
+
+local function load_state(m_data)
+	wear = m_data.bnvg_lens and m_data.bnvg_lens.wear or {}
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("actor_on_before_hit", actor_on_before_hit)
+	RegisterScriptCallback("server_entity_on_unregister", server_entity_on_unregister)
+	if USE_MARSHAL then
+		RegisterScriptCallback("save_state", save_state)
+		RegisterScriptCallback("load_state", load_state)
+	end
+	if custom_functor_autoinject and custom_functor_autoinject.add_functor then
+		custom_functor_autoinject.add_functor("bnvg_service", service_needed, service_name, nil, service_action)
+	end
+	-- Si se salio del juego con una vista previa a medias, la opcion sigue marcada
+	if cfg("nvg_lens_preview_mcm", 0) > 0 then stop_preview() end
+	on_option_change()
+end

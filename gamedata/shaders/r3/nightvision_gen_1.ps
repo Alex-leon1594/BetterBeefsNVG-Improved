@@ -1,0 +1,26 @@
+///////////////////////////////////////////////////////
+//      BEEF'S SHADER BASED NIGHT VISION EFFECT      //
+// Credit: LVutner, Sky4Ace, Meltac, indiesunpraiser //
+///////////////////////////////////////////////////////
+
+#include "night_vision.h"
+#include "common.h"
+
+float4 main(p_screen I) : SV_Target
+{
+	NVGParams params;
+	params.crt_factor        = gen_1_crt_effect_factor;
+	params.noise_factor      = gen_1_nvg_noise_factor;
+	params.scintillation     = gen_1_scintillation_constant;
+	params.sharpen_factor    = gen_1_luma_sharpen_factor;
+	params.saturation        = gen_1_saturation_color;
+	params.gamma_adjust      = 1.0;
+	params.bloom_strength    = gen_1_bloom_strength;
+	params.contrast          = gen_1_contrast;
+	params.mid_lift          = gen_1_mid_lift;
+	params.dist_att_strength = gen_1_dist_att_strength;
+	params.halo_intensity    = gen_1_halo_intensity;
+	params.image_blur        = gen_1_image_blur;
+	params.fixed_pattern     = 0.0;
+	return nvg_process(I, params);
+}

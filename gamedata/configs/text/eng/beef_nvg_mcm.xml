@@ -1,0 +1,909 @@
+<!-- 
+	Anomaly Modconfiguration Menu strings
+	
+-->
+
+<string_table>
+
+	<string id="ui_mcm_beef_nvg_title">
+		<text>NVG Settings</text>
+	</string>	
+	
+	<string id="ui_mcm_beef_nvg_title_2">
+		<text>Compatibility with Shader Based 2d Scopes</text>
+	</string>	
+	
+	<string id="ui_mcm_beef_nvg_title_color">
+		<text>NVG Color Settings</text>
+	</string>	
+	
+	<string id="ui_mcm_menu_beef_nvg">
+		<text>Beef's NVG</text>
+	</string>
+
+
+	<string id="ui_mcm_beef_nvg_nvg_gain_max_mcm">
+		<text>The max gain that can be applied to NVGs.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_max_mcm_desc">
+		<text>Higher values allow you more 'brightness', although it will eventually cap out. Recommend to set this based cloudy_dark_2 weather at midnight.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_min_mcm">
+		<text>The min gain that can be applied to NVGs.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_min_mcm_desc">
+		<text>Lower values allow you to turn down the NVGs more - very low values will even enable you to use the NVGs during daylight.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_offset_mcm">
+		<text>An offset applied to world brightness.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_offset_mcm_desc">
+		<text>1.0 leaves world brightness as-is, larger values multiply world brightness (but not light sources).</text>
+	</string>
+
+
+	<string id="ui_mcm_beef_nvg_nvg_gen1_washout_thresh_mcm">
+		<text>Gen 1 Whiteout Threshold</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_washout_thresh_mcm_desc">
+		<text>Brightness threshold for light source washout on Gen 1 NVGs. Lower = more sensitive, higher = less washout. Scales with gain.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_washout_thresh_mcm">
+		<text>Gen 2 Whiteout Threshold</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_washout_thresh_mcm_desc">
+		<text>Brightness threshold for light source washout on Gen 2 NVGs. Lower = more sensitive, higher = less washout. Scales with gain.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_washout_thresh_mcm">
+		<text>Gen 3 Whiteout Threshold</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_washout_thresh_mcm_desc">
+		<text>Brightness threshold for light source washout on Gen 3 NVGs. Lower = more sensitive, higher = less washout. Scales with gain.</text>
+	</string>
+	
+	
+	<string id="ui_mcm_beef_nvg_nvg_view_through_scope_mcm">
+		<text>Can use NVG while Aiming Down Sights:</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_view_through_scope_mcm_desc">
+		<text>If this box is checked, you can keep your NVGs on while ADS. If its is unchecked, your character will disable their NVGs while raising their weapon.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_stays_pda_mcm">
+		<text>NVGs stay on when viewing PDA:</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_stays_pda_mcm_desc">
+		<text>If this box is unchecked, your NVGs automatically disable when looking at your PDA.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_tubes_mcm">
+		<text>Gen 1 Tube Setup: (Default single tube centered)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_tubes_mcm_desc">
+		<text>Choose the number of tubes for Gen 1 NVGs.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gen2_tubes_mcm">
+		<text>Gen 2 Tube Setup: (Default dual tubes centered)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_tubes_mcm_desc">
+		<text>Choose the number of tubes for Gen 2 NVGs.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_tubes_mcm">
+		<text>Gen 3 Tube Setup: (Default quad tubes centered)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_tubes_mcm_desc">
+		<text>Choose the number of tubes for Gen 3 NVGs.</text>
+	</string>
+
+	
+	<string id="ui_mcm_lst_single_centered">
+		<text>Single Tube, Centered</text>
+	</string>
+	
+	<string id="ui_mcm_lst_single_left">
+		<text>Single Tube, Left Side</text>
+	</string>
+	
+	<string id="ui_mcm_lst_single_right">
+		<text>Single Tube, Right Side</text>
+	</string>
+	
+	<string id="ui_mcm_lst_dual_centered">
+		<text>Dual Tubes, Centered</text>
+	</string>
+	
+	<string id="ui_mcm_lst_quad_centered">
+		<text>Quad Tubes, Centered</text>
+	</string>
+	
+	<string id="ui_mcm_lst_quad_centered_classic">
+		<text>Quad Tubes, Centered (Original Beef's)</text>
+	</string>
+	
+	
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_mode_mcm">
+		<text>Gen 1 Overlay Background: (Default is No Overlay)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_mode_mcm_desc">
+		<text>Choose what background overlay you want</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gen2_mode_mcm">
+		<text>Gen 2 Overlay Background: (Default is Blurred Overlay)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_mode_mcm_desc">
+		<text>Choose what background overlay you want</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_mode_mcm">
+		<text>Gen 3 Overlay Background: (Default is Black Overlay)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_mode_mcm_desc">
+		<text>Choose what background overlay you want</text>
+	</string>
+	
+	
+	<string id="ui_mcm_lst_blurred_background">
+		<text>Blurred Overlay</text>
+	</string>
+	
+	<string id="ui_mcm_lst_black_background">
+		<text>Black Overlay</text>
+	</string>
+	
+	<string id="ui_mcm_lst_image_overlay">
+		<text>(Not implemented) Image Overlay</text>
+	</string>
+	
+	<string id="ui_mcm_lst_clear_vision">
+		<text>No Overlay (clear vision)</text>
+	</string>
+	
+	<!-- Color Preset List Items -->
+	
+	<string id="ui_mcm_lst_color_custom">
+		<text>Custom (use RGB sliders)</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_soft_green">
+		<text>Soft Green</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_hard_green">
+		<text>Hard Green</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_blue_grey">
+		<text>Blue-Grey</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_cyan">
+		<text>Cyan</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_white">
+		<text>White (B&amp;W)</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_amber">
+		<text>Amber</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_pure_green">
+		<text>Pure Green</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_muted_teal">
+		<text>Muted Teal</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_pale_cyan">
+		<text>Pale Cyan</text>
+	</string>
+	
+	<!-- Gen 1 Color Settings -->
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_preset_mcm">
+		<text>Gen 1 Color Preset: (Default Pure Green)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_preset_mcm_desc">
+		<text>Choose a color preset for Gen 1 NVGs. Select 'Custom' to use the RGB sliders below.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_r_mcm">
+		<text>Gen 1 Custom Red</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_r_mcm_desc">
+		<text>Red channel for Gen 1 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_g_mcm">
+		<text>Gen 1 Custom Green</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_g_mcm_desc">
+		<text>Green channel for Gen 1 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_b_mcm">
+		<text>Gen 1 Custom Blue</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_b_mcm_desc">
+		<text>Blue channel for Gen 1 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<!-- Gen 2 Color Settings -->
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_preset_mcm">
+		<text>Gen 2 Color Preset: (Default Muted Teal)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_preset_mcm_desc">
+		<text>Choose a color preset for Gen 2 NVGs. Select 'Custom' to use the RGB sliders below.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_r_mcm">
+		<text>Gen 2 Custom Red</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_r_mcm_desc">
+		<text>Red channel for Gen 2 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_g_mcm">
+		<text>Gen 2 Custom Green</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_g_mcm_desc">
+		<text>Green channel for Gen 2 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_b_mcm">
+		<text>Gen 2 Custom Blue</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_b_mcm_desc">
+		<text>Blue channel for Gen 2 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<!-- Gen 3 Color Settings -->
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_preset_mcm">
+		<text>Gen 3 Color Preset: (Default Pale Cyan)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_preset_mcm_desc">
+		<text>Choose a color preset for Gen 3 NVGs. Select 'Custom' to use the RGB sliders below.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_r_mcm">
+		<text>Gen 3 Custom Red</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_r_mcm_desc">
+		<text>Red channel for Gen 3 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_g_mcm">
+		<text>Gen 3 Custom Green</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_g_mcm_desc">
+		<text>Green channel for Gen 3 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_b_mcm">
+		<text>Gen 3 Custom Blue</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_b_mcm_desc">
+		<text>Blue channel for Gen 3 NVG color (only used when preset is 'Custom'). Range 0.0 to 1.0.</text>
+	</string>
+	
+	<!-- Near Blur Settings -->
+	
+	<string id="ui_mcm_beef_nvg_title_near_blur">
+		<text>NVG Near Blur (Weapon Model)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_mcm">
+		<text>Gen 1 Near Blur Amount</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_mcm_desc">
+		<text>Controls how much blur is applied to the weapon model for Gen 1 NVGs. 0.0 = no blur, 1.0 = maximum blur. Default 0.80.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_mcm">
+		<text>Gen 2 Near Blur Amount</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_mcm_desc">
+		<text>Controls how much blur is applied to the weapon model for Gen 2 NVGs. 0.0 = no blur, 1.0 = maximum blur. Default 0.80.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_mcm">
+		<text>Gen 3 Near Blur Amount</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_mcm_desc">
+		<text>Controls how much blur is applied to the weapon model for Gen 3 NVGs. 0.0 = no blur, 1.0 = maximum blur. Default 0.80.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_range_mcm">
+		<text>Gen 1 Near Blur Range (meters)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_range_mcm_desc">
+		<text>How far the near blur reaches in meters for Gen 1 NVGs. 1 = very close objects only, 9 = extends far. Default 2.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_range_mcm">
+		<text>Gen 2 Near Blur Range (meters)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_range_mcm_desc">
+		<text>How far the near blur reaches in meters for Gen 2 NVGs. 1 = very close objects only, 9 = extends far. Default 2.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm">
+		<text>Gen 3 Near Blur Range (meters)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm_desc">
+		<text>How far the near blur reaches in meters for Gen 3 NVGs. 1 = very close objects only, 9 = extends far. Default 2.</text>
+	</string>
+	
+	<!-- Bloom, Bloom Saturation & Image Blur Settings -->
+	
+	<string id="ui_mcm_beef_nvg_title_effects">
+		<text>NVG Effects (Bloom, Bloom Saturation, Image Blur)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_bloom_mcm">
+		<text>Gen 1 Bloom Strength</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_bloom_mcm_desc">
+		<text>Controls bloom intensity around bright areas for Gen 1 NVGs. 0.0 = no bloom, 1.0 = full bloom. Default 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_bloom_mcm">
+		<text>Gen 2 Bloom Strength</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_bloom_mcm_desc">
+		<text>Controls bloom intensity around bright areas for Gen 2 NVGs. 0.0 = no bloom, 1.0 = full bloom. Default 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_bloom_mcm">
+		<text>Gen 3 Bloom Strength</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_bloom_mcm_desc">
+		<text>Controls bloom intensity around bright areas for Gen 3 NVGs. 0.0 = no bloom, 1.0 = full bloom. Default 0.4.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_halo_mcm">
+		<text>Gen 1 Bloom Saturation</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_halo_mcm_desc">
+		<text>Controls the color saturation of bloom glow for Gen 1 NVGs. 0.0 = white bloom, 1.0 = fully saturated NVG color. Default 1.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_halo_mcm">
+		<text>Gen 2 Bloom Saturation</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_halo_mcm_desc">
+		<text>Controls the color saturation of bloom glow for Gen 2 NVGs. 0.0 = white bloom, 1.0 = fully saturated NVG color. Default 0.6.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_halo_mcm">
+		<text>Gen 3 Bloom Saturation</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_halo_mcm_desc">
+		<text>Controls the color saturation of bloom glow for Gen 3 NVGs. 0.0 = white bloom, 1.0 = fully saturated NVG color. Default 0.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_image_blur_mcm">
+		<text>Gen 1 Image Blur</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_image_blur_mcm_desc">
+		<text>Overall image softness for Gen 1 NVGs. 0.0 = sharp image, 1.0 = fully blurred. Near blur stacks on top. Default 0.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_image_blur_mcm">
+		<text>Gen 2 Image Blur</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_image_blur_mcm_desc">
+		<text>Overall image softness for Gen 2 NVGs. 0.0 = sharp image, 1.0 = fully blurred. Near blur stacks on top. Default 0.0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_image_blur_mcm">
+		<text>Gen 3 Image Blur</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_image_blur_mcm_desc">
+		<text>Overall image softness for Gen 3 NVGs. 0.0 = sharp image, 1.0 = fully blurred. Near blur stacks on top. Default 0.0.</text>
+	</string>
+	
+	<!-- In-game Settings Key -->
+	
+	<string id="ui_mcm_beef_nvg_title_ingame">
+		<text>In-Game NVG Settings Panel</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_config_key_mcm">
+		<text>Open NVG Settings Panel (Modifier + Key)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_config_key_mcm_desc">
+		<text>Press the modifier key plus this key to open the in-game NVG settings panel. Activate your NVGs first — changes are saved to MCM immediately. Default: Shift+M.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_ui_modifier_mcm">
+		<text>Settings Panel Modifier Key</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ui_modifier_mcm_desc">
+		<text>Which modifier key to hold when pressing the settings panel hotkey. Default: Shift.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_brightness_steps_mcm">
+		<text>Brightness Step Count</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_brightness_steps_mcm_desc">
+		<text>How many brightness levels to cycle through (2 = just min/max, 9 = fine-grained control). Default: 4.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_brightness_cycle_mcm">
+		<text>Brightness Cycling Mode</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_brightness_cycle_mcm_desc">
+		<text>Ping-pong goes up then back down. Wrap-around jumps from max back to min.</text>
+	</string>
+	<string id="ui_mcm_lst_brightness_pingpong">
+		<text>Ping-Pong</text>
+	</string>
+	<string id="ui_mcm_lst_brightness_wrap">
+		<text>Wrap-Around</text>
+	</string>
+	
+	<!-- Shader Scope Compat -->
+	
+	<string id="ui_mcm_beef_nvg_shader_scope_compat">
+		<text>If you have Shader Based 2d Scope, check this box</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_shader_scope_compat_desc">
+		<text>Basically, due to shadering magic, if you have Shader Based 2d Scopes, you need to check this box. Otherwise, don't check this box.</text>
+	</string>
+	
+	<!-- In-game UI slider labels -->
+	<string id="ui_nvg_lbl_washout">
+		<text>Whiteout Threshold</text>
+	</string>
+	<string id="ui_nvg_lbl_near_blur">
+		<text>Near Blur</text>
+	</string>
+	<string id="ui_nvg_lbl_near_blur_range">
+		<text>Near Blur Range</text>
+	</string>
+	<string id="ui_nvg_lbl_color_r">
+		<text>Color Red</text>
+	</string>
+	<string id="ui_nvg_lbl_color_g">
+		<text>Color Green</text>
+	</string>
+	<string id="ui_nvg_lbl_color_b">
+		<text>Color Blue</text>
+	</string>
+	<string id="ui_nvg_lbl_bloom">
+		<text>Bloom Strength</text>
+	</string>
+	<string id="ui_nvg_lbl_halo">
+		<text>Bloom Saturation</text>
+	</string>
+	<string id="ui_nvg_lbl_image_blur">
+		<text>Image Blur</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_title_extras">
+		<text>Battery, Gain Indicator and Sounds</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_mcm">
+		<text>Low battery effects</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_mcm_desc">
+		<text>When the NVG battery runs low the image gets darker and flickers, and it fades out instead of cutting off when the battery dies.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_threshold_mcm">
+		<text>Low battery threshold</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_threshold_mcm_desc">
+		<text>Battery charge (0.05 = 5%, 0.50 = 50%) below which the low battery effects start. Default: 0.20.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_hud_mcm">
+		<text>Show gain indicator</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_hud_mcm_desc">
+		<text>Briefly shows the current brightness level on screen when you change the NVG gain.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_sound_fx_mcm">
+		<text>Tube whine and pitched clicks</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_sound_fx_mcm_desc">
+		<text>Plays the image intensifier whine when turning the NVG on and off, and a higher click when raising the gain and a lower one when lowering it.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_whine_volume_mcm">
+		<text>Tube whine volume</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_whine_volume_mcm_desc">
+		<text>Volume of the image intensifier whine. Default: 0.5.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gain_log_mcm">
+		<text>Logarithmic gain steps</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_log_mcm_desc">
+		<text>Spreads the brightness levels so each step looks like the same change (0.5, 0.87, 1.5, 2.6 instead of 0.5, 1.2, 1.9, 2.6). Disable for the original linear steps.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_dazzle_mcm">
+		<text>Flash dazzle</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_dazzle_mcm_desc">
+		<text>Muzzle flashes from your own weapon and explosions that hit you briefly blind the NVG. Newer generations recover faster.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_battery_hud_mcm">
+		<text>Battery indicator</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_hud_mcm_desc">
+		<text>Shows the NVG battery charge at the bottom of the screen while the goggles are on: green, yellow, orange and red as it drains. It blinks when it is almost empty.</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_off">
+		<text>Off</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_always">
+		<text>Always</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_low">
+		<text>Only when low</text>
+	</string>
+
+
+	<string id="ui_mcm_beef_nvg_title_lens">
+		<text>Lens: Rain, Fog and Wear</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_rain_fx_mcm">
+		<text>Rain on the lens</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_rain_fx_mcm_desc">
+		<text>Raindrops land on the NVG lens when you are outdoors in the rain. They dry under cover, and flipping the goggles up and down wipes them off.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_fog_fx_mcm">
+		<text>Lens fogging</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_fog_fx_mcm_desc">
+		<text>The eyepiece fogs up when you are out of breath, and when you go indoors from the cold or the rain.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_fx_strength_mcm">
+		<text>Rain and fog intensity</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_fx_strength_mcm_desc">
+		<text>How strong raindrops and fogging get. Default: 0.8.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_wear_rate_mcm">
+		<text>Wear speed</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_wear_rate_mcm_desc">
+		<text>Explosions, head hits and daylight use wear the tube out: more grain and permanent black spots. Right click the NVG in the inventory to service it (1 transistors, 1 capacitors, 1 resistors). 0 = no wear. Default: 1.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_preview_mcm">
+		<text>Preview lens effects</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_preview_mcm_desc">
+		<text>Shows the chosen effect for 30 seconds with the NVG on, then turns itself off. To stop it sooner, choose Off and press Apply, or take the NVG off.</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_off">
+		<text>Off</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_rain">
+		<text>Rain</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_fog">
+		<text>Fog</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_wear">
+		<text>Wear</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_all">
+		<text>All</text>
+	</string>
+	<string id="st_bnvg_service">
+		<text>Service optics, wear</text>
+	</string>
+	<string id="st_bnvg_service_need">
+		<text>Parts needed:</text>
+	</string>
+	<string id="st_bnvg_service_done">
+		<text>The optics are like new.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_title_ir">
+		<text>Infrared and Thermal</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_key_mcm">
+		<text>Infrared illuminator key</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_key_mcm_desc">
+		<text>Turns the infrared illuminator on and off while the NVG is on. It lights what is in front of you, useful where there is no light to amplify. It uses extra battery and turns off with the NVG. Default: X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_mod_mcm">
+		<text>Infrared illuminator: extra key</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_strength_mcm">
+		<text>Infrared illuminator power</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_strength_mcm_desc">
+		<text>How strong the infrared beam is. Default: 0.7.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_key_mcm">
+		<text>Thermal key</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_key_mcm_desc">
+		<text>Turns thermal fusion on and off while the NVG is on: people and mutants in view stand out by their heat. It does not see through walls. It uses extra battery. Default: Shift + X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_mod_mcm">
+		<text>Thermal: extra key</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_gen_mcm">
+		<text>NVG with thermal</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_gen_mcm_desc">
+		<text>Which goggles have the thermal channel. Default: Gen 3 only.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_style_mcm">
+		<text>Thermal style</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_style_mcm_desc">
+		<text>How warm bodies are marked: their outline, a filled silhouette, or both. Default: Outline.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_color_mcm">
+		<text>Thermal color</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_drain_mcm">
+		<text>Extra battery use</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_drain_mcm_desc">
+		<text>Battery used by the infrared illuminator and thermal. 0 = no extra use. Default: 1.</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen3">
+		<text>Gen 3 only</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen2">
+		<text>Gen 2 and Gen 3</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen1">
+		<text>All</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_none">
+		<text>None</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_outline">
+		<text>Outline</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_fill">
+		<text>Fill</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_both">
+		<text>Both</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_orange">
+		<text>Orange</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_white">
+		<text>White</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_red">
+		<text>Red</text>
+	</string>
+	<string id="st_bnvg_no_thermal">
+		<text>These goggles have no thermal channel.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_fire_mcm">
+		<text>Thermal: show fire</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_fire_mcm_desc">
+		<text>Campfires and flames also stand out by their heat. Default: on.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_cool_mcm">
+		<text>Corpse cooling time (seconds)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_cool_mcm_desc">
+		<text>How long a corpse takes to lose its heat. 0 = it never does. Default: 60.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_zombie_mcm">
+		<text>Cold zombies</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_zombie_mcm_desc">
+		<text>Zombie mutants give off no heat, so thermal does not mark them. Zombified stalkers stay warm. Default: off.</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_iron">
+		<text>Thermal camera</text>
+	</string>
+	<string id="st_bnvg_ui_title">
+		<text>NIGHT VISION</text>
+	</string>
+	<string id="st_bnvg_ui_tab_image">
+		<text>Image</text>
+	</string>
+	<string id="st_bnvg_ui_tab_view">
+		<text>View</text>
+	</string>
+	<string id="st_bnvg_ui_tab_ir">
+		<text>IR / Thermal</text>
+	</string>
+	<string id="st_bnvg_ui_tab_lens">
+		<text>Lens</text>
+	</string>
+	<string id="st_bnvg_ui_brightness">
+		<text>Brightness</text>
+	</string>
+	<string id="st_bnvg_ui_brightness_desc">
+		<text>Same brightness levels as tapping the night vision key.</text>
+	</string>
+	<string id="st_bnvg_ui_whiteout">
+		<text>Glare threshold</text>
+	</string>
+	<string id="st_bnvg_ui_bloom">
+		<text>Bloom</text>
+	</string>
+	<string id="st_bnvg_ui_bloom_sat">
+		<text>Bloom color</text>
+	</string>
+	<string id="st_bnvg_ui_image_blur">
+		<text>Image blur</text>
+	</string>
+	<string id="st_bnvg_ui_near_blur">
+		<text>Near blur</text>
+	</string>
+	<string id="st_bnvg_ui_near_range">
+		<text>Near blur range</text>
+	</string>
+	<string id="st_bnvg_ui_tubes">
+		<text>Tubes</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1">
+		<text>Single</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1l">
+		<text>Single, left</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1r">
+		<text>Single, right</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_2">
+		<text>Dual</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_4">
+		<text>Quad</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_4c">
+		<text>Quad, classic</text>
+	</string>
+	<string id="st_bnvg_ui_around">
+		<text>Around the tubes</text>
+	</string>
+	<string id="st_bnvg_ui_around_desc">
+		<text>What you see outside the tubes: blurred, black, or the normal view.</text>
+	</string>
+	<string id="st_bnvg_ui_around_blur">
+		<text>Blurred</text>
+	</string>
+	<string id="st_bnvg_ui_around_black">
+		<text>Black</text>
+	</string>
+	<string id="st_bnvg_ui_around_clear">
+		<text>Normal view</text>
+	</string>
+	<string id="st_bnvg_ui_color">
+		<text>Color</text>
+	</string>
+	<string id="st_bnvg_ui_color_desc">
+		<text>Choose a color, or mix your own with the red, green and blue sliders.</text>
+	</string>
+	<string id="st_bnvg_ui_red">
+		<text>Red</text>
+	</string>
+	<string id="st_bnvg_ui_green">
+		<text>Green</text>
+	</string>
+	<string id="st_bnvg_ui_blue">
+		<text>Blue</text>
+	</string>
+	<string id="st_bnvg_ui_ir">
+		<text>Infrared illuminator</text>
+	</string>
+	<string id="st_bnvg_ui_ir_power">
+		<text>Illuminator power</text>
+	</string>
+	<string id="st_bnvg_ui_thermal">
+		<text>Thermal</text>
+	</string>
+	<string id="st_bnvg_ui_th_style">
+		<text>Thermal style</text>
+	</string>
+	<string id="st_bnvg_ui_th_color">
+		<text>Thermal color</text>
+	</string>
+	<string id="st_bnvg_ui_th_color_desc">
+		<text>Color of the people and mutants marked by thermal.</text>
+	</string>
+	<string id="st_bnvg_ui_th_fire">
+		<text>Show fire</text>
+	</string>
+	<string id="st_bnvg_ui_th_cool">
+		<text>Corpses cool in</text>
+	</string>
+	<string id="st_bnvg_ui_th_zombie">
+		<text>Cold zombies</text>
+	</string>
+	<string id="st_bnvg_ui_never">
+		<text>Never</text>
+	</string>
+	<string id="st_bnvg_ui_th_gen">
+		<text>Available on</text>
+	</string>
+	<string id="st_bnvg_ui_drain">
+		<text>Extra battery use</text>
+	</string>
+	<string id="st_bnvg_ui_rain">
+		<text>Rain on the lens</text>
+	</string>
+	<string id="st_bnvg_ui_fog">
+		<text>Lens fogging</text>
+	</string>
+	<string id="st_bnvg_ui_lens_power">
+		<text>Rain and fog intensity</text>
+	</string>
+	<string id="st_bnvg_ui_wear">
+		<text>Wear speed</text>
+	</string>
+	<string id="st_bnvg_ui_preview">
+		<text>Preview effects</text>
+	</string>
+	<string id="st_bnvg_ui_preview_desc">
+		<text>Shows the chosen effect for 30 seconds. To stop it sooner, choose Off.</text>
+	</string>
+	<string id="st_bnvg_ui_dazzle">
+		<text>Flash dazzle</text>
+	</string>
+	<string id="st_bnvg_ui_bat_fx">
+		<text>Low battery effects</text>
+	</string>
+	<string id="st_bnvg_ui_bat_hud">
+		<text>Battery indicator</text>
+	</string>
+	<string id="st_bnvg_ui_on">
+		<text>ON</text>
+	</string>
+	<string id="st_bnvg_ui_off">
+		<text>OFF</text>
+	</string>
+	<string id="st_bnvg_ui_na">
+		<text>Not available</text>
+	</string>
+	<string id="st_bnvg_ui_reset">
+		<text>Reset this page</text>
+	</string>
+	<string id="st_bnvg_ui_close">
+		<text>Close</text>
+	</string>
+</string_table>
