@@ -1,8 +1,8 @@
 # BetterBeefsNVG Improved
 
-Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBeefsNVG*, which is itself based on *Beef's NVG*. This version adds an infrared illuminator, thermal fusion, lens effects, battery effects and a redesigned in-game menu.
+Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBeefsNVG*, which is itself based on *Beef's NVG*. This version adds an infrared illuminator, thermal vision, lens effects, battery effects and a redesigned in-game menu.
 
-![Thermal fusion with the "Thermal camera" color](docs/img/thermal.jpg)
+![Thermal vision with the "Thermal camera" color](docs/img/thermal.jpg)
 
 ## Features
 
@@ -15,7 +15,7 @@ Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBe
 - Lights what is in front of you when there is no light to amplify.
 - Fills in dark areas without blowing out bright ones, even at maximum brightness.
 
-**Thermal fusion** (`Shift + X`, Gen 3 only by default)
+**Thermal vision** (`Shift + X`, Gen 3 only by default)
 - Highlights people, mutants and fire in every tube. It does not see through walls.
 - Outline, fill or both, in orange, white, red or a thermal camera palette.
 - Corpses cool down over time. Your own hands and weapon are not highlighted.
