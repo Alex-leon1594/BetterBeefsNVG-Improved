@@ -31,7 +31,7 @@ The header allows distributing and adapting it with credit.
 
 [Screen Space Shaders on ModDB](https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders)
 
-The Screen Space Shaders and Campfire Visual Rework files are included because this mod needs to change a few lines in them. No explicit redistribution permission was found in either mod. If you are the author and want your files removed, please open an issue.
+The Screen Space Shaders and Campfire Visual Rework files are included with permission from Ascii1457 and Watso, because this mod needs to change a few lines in them.
 
 ## License
 
