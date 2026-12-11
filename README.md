@@ -1,8 +1,8 @@
 # BetterBeefsNVG Improved
 
-Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBeefsNVG*, which is itself based on *Beef's NVG*. This version adds an infrared illuminator, thermal fusion, lens effects, battery effects and a redesigned in-game menu.
+Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBeefsNVG*, which is itself based on *Beef's NVG*. This version adds an infrared illuminator, thermal vision, lens effects, battery effects and a redesigned in-game menu.
 
-![Thermal fusion with the "Thermal camera" color](docs/img/thermal.jpg)
+![Thermal vision with the "Thermal camera" color](docs/img/thermal.jpg)
 
 ## Features
 
@@ -33,7 +33,7 @@ Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBe
 
 | Required | Why |
 |---|---|
-| Anomaly on **DirectX 11**, with *Modded Exes* compatible with Screen Space Shaders 23 | Heat map and shader parameters |
+| Anomaly on **DirectX 11**, with *Modded Exes* compatible with the last update of Screen Space Shaders| Heat map and shader parameters |
 | **Beef's NVG** (theRealBeef), enabled | This mod uses its `item_device.script`, its sound and several shaders |
 | **Screen Space Shaders 23** (Ascii1457) | The shaders in this mod depend on it |
 | **MCM** | Options and key bindings |
