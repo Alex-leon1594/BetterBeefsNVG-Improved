@@ -1,85 +1,87 @@
-# BetterBeefsNVG
+# BetterBeefsNVG Improved
 
-Visión nocturna mejorada para **S.T.A.L.K.E.R. Anomaly / GAMMA**. Parte de *Beef's NVG* y añade un iluminador infrarrojo, fusión térmica, efectos de lente, gestión de batería y un menú dentro del juego.
+Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBeefsNVG*, which is itself based on *Beef's NVG*. This version adds an infrared illuminator, thermal fusion, lens effects, battery effects and a redesigned in-game menu.
 
-![Fusión térmica con el color "Thermal camera"](docs/img/termica.jpg)
+![Thermal fusion with the "Thermal camera" color](docs/img/thermal.jpg)
 
-## Qué hace
+## Features
 
-**Imagen**
-- Tres generaciones de gafas, con 1, 2 o 4 tubos (Gen 3 panorámica de tipo GPNVG-18).
-- Bordes de los tubos suavizados y quemado progresivo de las luces, teñido del color de las gafas.
-- Niveles de brillo repartidos para que cada paso se note igual.
+**Image**
+- Three goggle generations with 1, 2 or 4 tubes (Gen 3 is a GPNVG-18 style panoramic).
+- Smooth tube edges, and gradual light washout tinted with the goggle color.
+- Brightness levels spaced so that every step looks like the same change.
 
-**Infrarrojo** (`X`)
-- Ilumina lo que tienes delante cuando no hay luz que amplificar.
-- Rellena las zonas oscuras sin quemar las que ya están claras, aunque el brillo esté al máximo.
+**Infrared illuminator** (`X`)
+- Lights what is in front of you when there is no light to amplify.
+- Fills in dark areas without blowing out bright ones, even at maximum brightness.
 
-**Fusión térmica** (`Mayús + X`, de serie solo en Gen 3)
-- Marca personas, mutantes y fuego en todos los tubos. No atraviesa paredes.
-- Contorno, relleno o ambos; en naranja, blanco, rojo o con colores de cámara térmica.
-- Los cadáveres se enfrían poco a poco. Tus manos y tu arma no se marcan.
+**Thermal fusion** (`Shift + X`, Gen 3 only by default)
+- Highlights people, mutants and fire in every tube. It does not see through walls.
+- Outline, fill or both, in orange, white, red or a thermal camera palette.
+- Corpses cool down over time. Your own hands and weapon are not highlighted.
 
-**Batería, lente y sonido**
-- Indicador de batería y efectos cuando queda poca. El infrarrojo y la térmica gastan más.
-- Gotas de lluvia, vaho al quedarte sin aliento, y desgaste con mantenimiento desde el inventario.
-- Deslumbramiento por tus disparos y por las explosiones. Zumbido del tubo al encender y apagar.
+**Battery, lens and sound**
+- Battery indicator, plus low battery effects. Infrared and thermal use extra battery.
+- Raindrops, fogging when you are out of breath, and wear that you can service from the inventory.
+- Dazzle from your own shots and from explosions that hit you. Tube whine when turning on and off.
 
-| Infrarrojo apagado / encendido | Personas y fuego con la térmica |
+| Infrared off / on | People and fire with thermal |
 |---|---|
-| ![Comparación del infrarrojo](docs/img/ir.jpg) | ![Térmica con hoguera](docs/img/fuego.jpg) |
+| ![Infrared comparison](docs/img/ir.jpg) | ![Thermal with a campfire](docs/img/fire.jpg) |
 
-## Requisitos
+## Requirements
 
-| Necesario | Para qué |
+| Required | Why |
 |---|---|
-| Anomaly en **DirectX 11** con *Modded Exes* compatibles con Screen Space Shaders 23 | Mapa de calor y parámetros de los shaders |
-| **Beef's NVG** (theRealBeef), activo | Este mod usa su `item_device.script`, su sonido y varios shaders |
-| **Screen Space Shaders 23** (Ascii1457) | Los shaders de este mod usan los suyos |
-| **MCM** | Opciones y teclas |
+| Anomaly on **DirectX 11**, with *Modded Exes* compatible with Screen Space Shaders 23 | Heat map and shader parameters |
+| **Beef's NVG** (theRealBeef), enabled | This mod uses its `item_device.script`, its sound and several shaders |
+| **Screen Space Shaders 23** (Ascii1457) | The shaders in this mod depend on it |
+| **MCM** | Options and key bindings |
 
-*Campfire Visual Rework v1.9* es opcional: si lo usas, sus llamas también dan calor.
+*Campfire Visual Rework v1.9* is optional. If you use it, its flames also give off heat.
 
-Probado en GAMMA a 3440×1440. También trae la interfaz para 16:9 y 4:3, comprobada solo en simulación.
+Tested on GAMMA at 3440×1440 (21:9). Layouts for 16:9 and 4:3 are included, but have only been checked in a simulator, not in game.
 
-## Instalación (Mod Organizer 2)
+In-game text is available in English, Russian and Ukrainian.
 
-1. Cierra el juego.
-2. Descarga el repositorio como ZIP e instálalo en MO2 (la carpeta `gamedata` debe quedar en la raíz del mod).
-3. Colócalo **con más prioridad** que Beef's NVG, Screen Space Shaders y Campfire Visual Rework.
-4. Si tenías una versión anterior de BetterBeefsNVG, desactívala.
+## Installation (Mod Organizer 2)
 
-La primera carga puede tardar más: el juego recompila los shaders.
+1. Close the game.
+2. Download this repository as a ZIP and install it in MO2. The `gamedata` folder must be at the root of the mod.
+3. Give it **higher priority** than Beef's NVG, Screen Space Shaders and Campfire Visual Rework.
+4. If you have another version of BetterBeefsNVG, disable it.
 
-## Controles
+The first load may take longer while the game recompiles the shaders.
 
-| Acción | Tecla de serie |
+## Controls
+
+| Action | Default key |
 |---|---|
-| Encender o apagar las gafas | **Mantener** la tecla de visión nocturna (`N`) |
-| Cambiar el brillo | **Pulsar** la tecla de visión nocturna |
-| Infrarrojo | `X` |
-| Térmica | `Mayús + X` |
-| Menú (con las gafas puestas) | `Mayús + M` |
+| Turn the goggles on or off | **Hold** the night vision key (`N`) |
+| Change brightness | **Tap** the night vision key |
+| Infrared illuminator | `X` |
+| Thermal | `Shift + X` |
+| Settings menu (with the goggles on) | `Shift + M` |
 
-Las teclas de infrarrojo, térmica y menú se cambian en el MCM.
+The infrared, thermal and menu keys can be changed in MCM.
 
-## Menú
+## Menu
 
-![Menú dentro del juego (vista previa)](docs/img/menu.jpg)
+![In-game menu (mockup)](docs/img/menu.jpg)
 
-Cuatro pestañas: imagen, vista, IR / térmica y lente. `Tab` cambia de pestaña y los cambios se ven al momento. Todas las opciones están en [docs/OPCIONES.md](docs/OPCIONES.md).
+Four tabs: Image, View, IR / Thermal and Lens. `Tab` switches between them, and changes apply instantly. See [docs/OPTIONS.md](docs/OPTIONS.md) for every option.
 
-## Problemas conocidos
+## Known issues
 
-- **"Cold zombies" solo afecta a los zombis mutantes.** El motor no lo aplica a los stalkers zombificados.
-- **Al actualizar Screen Space Shaders o Campfire Visual Rework** hay que rehacer los archivos copiados de ellos. Ver [docs/TECNICO.md](docs/TECNICO.md#archivos-copiados-de-otros-mods).
-- **Miras térmicas de 3DSS:** tus manos y tu arma tampoco dan calor en ellas.
-- **HeatVision Overhaul:** no recomendado junto a este mod en GAMMA; choca con 3DSS y los láseres, y usa la misma tecla `N`.
-- **Rendimiento:** no está medido.
+- **"Cold zombies" only affects zombie mutants.** The engine does not apply it to zombified stalkers.
+- **Updating Screen Space Shaders or Campfire Visual Rework** may break the files copied from them. See [docs/TECHNICAL.md](docs/TECHNICAL.md#files-copied-from-other-mods).
+- **3DSS thermal scopes:** your own hands and weapon give off no heat in them either.
+- **HeatVision Overhaul:** not recommended alongside this mod on GAMMA. It conflicts with 3DSS and laser mods, and uses the same `N` key.
+- **Performance** has not been measured.
 
-## Más información
+## More information
 
-- [Opciones](docs/OPCIONES.md)
-- [Documentación técnica](docs/TECNICO.md)
-- [Historial de cambios](CHANGELOG.md)
-- [Créditos y permisos](CREDITOS.md)
+- [Options](docs/OPTIONS.md)
+- [Technical documentation](docs/TECHNICAL.md)
+- [Changelog](CHANGELOG.md)
+- [Credits and permissions](CREDITS.md)

@@ -1,4 +1,4 @@
-# Los archivos del juego conservan sus finales de línea y su codificación
+# Game files keep their original line endings and encoding
 gamedata/** -text
 *.md text eol=lf
 *.jpg binary
