@@ -1,0 +1,910 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<!-- 
+	Anomaly Modconfiguration Menu strings (Spanish)
+	
+-->
+
+<string_table>
+
+	<string id="ui_mcm_beef_nvg_title">
+		<text>Configuración de la visión nocturna</text>
+	</string>	
+	
+	<string id="ui_mcm_beef_nvg_title_2">
+		<text>Compatibilidad con Shader Based 2D Scopes</text>
+	</string>	
+	
+	<string id="ui_mcm_beef_nvg_title_color">
+		<text>Color de la visión nocturna</text>
+	</string>	
+	
+	<string id="ui_mcm_menu_beef_nvg">
+		<text>Beef's NVG</text>
+	</string>
+
+
+	<string id="ui_mcm_beef_nvg_nvg_gain_max_mcm">
+		<text>Ganancia máxima de las gafas</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_max_mcm_desc">
+		<text>Cuanto más alta, más brillo podrás dar a la imagen, aunque llega un punto en que deja de subir. Se recomienda ajustarla con el tiempo cloudy_dark_2 a medianoche.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_min_mcm">
+		<text>Ganancia mínima de las gafas</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_min_mcm_desc">
+		<text>Cuanto más baja, más podrás bajar el brillo de las gafas. Con valores muy bajos se pueden usar incluso de día.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_offset_mcm">
+		<text>Ajuste del brillo del mundo</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gain_offset_mcm_desc">
+		<text>Con 1,0 el brillo del mundo queda como está. Los valores mayores lo multiplican, pero no a las fuentes de luz.</text>
+	</string>
+
+
+	<string id="ui_mcm_beef_nvg_nvg_gen1_washout_thresh_mcm">
+		<text>Gen 1: umbral de saturación</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_washout_thresh_mcm_desc">
+		<text>Brillo a partir del cual las luces saturan la imagen en las gafas Gen 1. Más bajo = se saturan antes; más alto = menos saturación. Depende de la ganancia.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_washout_thresh_mcm">
+		<text>Gen 2: umbral de saturación</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_washout_thresh_mcm_desc">
+		<text>Brillo a partir del cual las luces saturan la imagen en las gafas Gen 2. Más bajo = se saturan antes; más alto = menos saturación. Depende de la ganancia.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_washout_thresh_mcm">
+		<text>Gen 3: umbral de saturación</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_washout_thresh_mcm_desc">
+		<text>Brillo a partir del cual las luces saturan la imagen en las gafas Gen 3. Más bajo = se saturan antes; más alto = menos saturación. Depende de la ganancia.</text>
+	</string>
+	
+	
+	<string id="ui_mcm_beef_nvg_nvg_view_through_scope_mcm">
+		<text>Usar la visión nocturna al apuntar:</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_view_through_scope_mcm_desc">
+		<text>Si se marca esta casilla, puedes seguir con la visión nocturna al apuntar. Si no, tu personaje la apagará al alzar el arma.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_stays_pda_mcm">
+		<text>Mantener la visión nocturna con la PDA:</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_stays_pda_mcm_desc">
+		<text>Si no se marca esta casilla, la visión nocturna se apaga sola al mirar la PDA.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_tubes_mcm">
+		<text>Gen 1: tubos (por defecto, uno centrado)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_tubes_mcm_desc">
+		<text>Elige cuántos tubos tienen las gafas Gen 1.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gen2_tubes_mcm">
+		<text>Gen 2: tubos (por defecto, dos centrados)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_tubes_mcm_desc">
+		<text>Elige cuántos tubos tienen las gafas Gen 2.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_tubes_mcm">
+		<text>Gen 3: tubos (por defecto, cuatro centrados)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_tubes_mcm_desc">
+		<text>Elige cuántos tubos tienen las gafas Gen 3.</text>
+	</string>
+
+	
+	<string id="ui_mcm_lst_single_centered">
+		<text>Un tubo, centrado</text>
+	</string>
+	
+	<string id="ui_mcm_lst_single_left">
+		<text>Un tubo, a la izquierda</text>
+	</string>
+	
+	<string id="ui_mcm_lst_single_right">
+		<text>Un tubo, a la derecha</text>
+	</string>
+	
+	<string id="ui_mcm_lst_dual_centered">
+		<text>Dos tubos, centrados</text>
+	</string>
+	
+	<string id="ui_mcm_lst_quad_centered">
+		<text>Cuatro tubos, centrados</text>
+	</string>
+	
+	<string id="ui_mcm_lst_quad_centered_classic">
+		<text>Cuatro tubos, centrados (Beef's original)</text>
+	</string>
+	
+	
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_mode_mcm">
+		<text>Gen 1: alrededor de los tubos (por defecto, vista normal)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_mode_mcm_desc">
+		<text>Elige qué se ve alrededor de los tubos.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gen2_mode_mcm">
+		<text>Gen 2: alrededor de los tubos (por defecto, desenfocado)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_mode_mcm_desc">
+		<text>Elige qué se ve alrededor de los tubos.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_mode_mcm">
+		<text>Gen 3: alrededor de los tubos (por defecto, negro)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_mode_mcm_desc">
+		<text>Elige qué se ve alrededor de los tubos.</text>
+	</string>
+	
+	
+	<string id="ui_mcm_lst_blurred_background">
+		<text>Desenfocado</text>
+	</string>
+	
+	<string id="ui_mcm_lst_black_background">
+		<text>Negro</text>
+	</string>
+	
+	<string id="ui_mcm_lst_image_overlay">
+		<text>(Sin implementar) Imagen</text>
+	</string>
+	
+	<string id="ui_mcm_lst_clear_vision">
+		<text>Vista normal</text>
+	</string>
+	
+	<!-- Color Preset List Items -->
+	
+	<string id="ui_mcm_lst_color_custom">
+		<text>Personalizado (barras RGB)</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_soft_green">
+		<text>Verde suave</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_hard_green">
+		<text>Verde intenso</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_blue_grey">
+		<text>Gris azulado</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_cyan">
+		<text>Cian</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_white">
+		<text>Blanco (B/N)</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_amber">
+		<text>Ámbar</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_pure_green">
+		<text>Verde puro</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_muted_teal">
+		<text>Verde azulado apagado</text>
+	</string>
+	
+	<string id="ui_mcm_lst_color_pale_cyan">
+		<text>Cian pálido</text>
+	</string>
+	
+	<!-- Gen 1 Color Settings -->
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_preset_mcm">
+		<text>Gen 1: color (por defecto, verde puro)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_preset_mcm_desc">
+		<text>Elige el color de las gafas Gen 1. Con «Personalizado» se usan las barras RGB de abajo.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_r_mcm">
+		<text>Gen 1: rojo personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_r_mcm_desc">
+		<text>Canal rojo del color de las gafas Gen 1 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_g_mcm">
+		<text>Gen 1: verde personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_g_mcm_desc">
+		<text>Canal verde del color de las gafas Gen 1 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_b_mcm">
+		<text>Gen 1: azul personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_color_b_mcm_desc">
+		<text>Canal azul del color de las gafas Gen 1 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<!-- Gen 2 Color Settings -->
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_preset_mcm">
+		<text>Gen 2: color (por defecto, verde azulado apagado)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_preset_mcm_desc">
+		<text>Elige el color de las gafas Gen 2. Con «Personalizado» se usan las barras RGB de abajo.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_r_mcm">
+		<text>Gen 2: rojo personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_r_mcm_desc">
+		<text>Canal rojo del color de las gafas Gen 2 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_g_mcm">
+		<text>Gen 2: verde personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_g_mcm_desc">
+		<text>Canal verde del color de las gafas Gen 2 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_b_mcm">
+		<text>Gen 2: azul personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_color_b_mcm_desc">
+		<text>Canal azul del color de las gafas Gen 2 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<!-- Gen 3 Color Settings -->
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_preset_mcm">
+		<text>Gen 3: color (por defecto, cian pálido)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_preset_mcm_desc">
+		<text>Elige el color de las gafas Gen 3. Con «Personalizado» se usan las barras RGB de abajo.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_r_mcm">
+		<text>Gen 3: rojo personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_r_mcm_desc">
+		<text>Canal rojo del color de las gafas Gen 3 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_g_mcm">
+		<text>Gen 3: verde personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_g_mcm_desc">
+		<text>Canal verde del color de las gafas Gen 3 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_b_mcm">
+		<text>Gen 3: azul personalizado</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_color_b_mcm_desc">
+		<text>Canal azul del color de las gafas Gen 3 (solo con «Personalizado»). De 0,0 a 1,0.</text>
+	</string>
+	
+	<!-- Near Blur Settings -->
+	
+	<string id="ui_mcm_beef_nvg_title_near_blur">
+		<text>Desenfoque cercano (modelo del arma)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_mcm">
+		<text>Gen 1: desenfoque cercano</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_mcm_desc">
+		<text>Cuánto se desenfoca el arma con las gafas Gen 1. 0,0 = nada, 1,0 = el máximo. Por defecto: 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_mcm">
+		<text>Gen 2: desenfoque cercano</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_mcm_desc">
+		<text>Cuánto se desenfoca el arma con las gafas Gen 2. 0,0 = nada, 1,0 = el máximo. Por defecto: 0,8.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_mcm">
+		<text>Gen 3: desenfoque cercano</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_mcm_desc">
+		<text>Cuánto se desenfoca el arma con las gafas Gen 3. 0,0 = nada, 1,0 = el máximo. Por defecto: 0,8.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_range_mcm">
+		<text>Gen 1: alcance del desenfoque (metros)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_near_blur_range_mcm_desc">
+		<text>Hasta qué distancia llega el desenfoque cercano con las gafas Gen 1. 1 = solo lo muy cercano, 9 = llega lejos. Por defecto: 8.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_range_mcm">
+		<text>Gen 2: alcance del desenfoque (metros)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_near_blur_range_mcm_desc">
+		<text>Hasta qué distancia llega el desenfoque cercano con las gafas Gen 2. 1 = solo lo muy cercano, 9 = llega lejos. Por defecto: 2.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm">
+		<text>Gen 3: alcance del desenfoque (metros)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm_desc">
+		<text>Hasta qué distancia llega el desenfoque cercano con las gafas Gen 3. 1 = solo lo muy cercano, 9 = llega lejos. Por defecto: 2.</text>
+	</string>
+	
+	<!-- Bloom, Bloom Saturation & Image Blur Settings -->
+	
+	<string id="ui_mcm_beef_nvg_title_effects">
+		<text>Efectos (resplandor, color del resplandor, desenfoque)</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_bloom_mcm">
+		<text>Gen 1: resplandor</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_bloom_mcm_desc">
+		<text>Intensidad del resplandor alrededor de las zonas claras con las gafas Gen 1. 0,0 = sin resplandor, 1,0 = completo. Por defecto: 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_bloom_mcm">
+		<text>Gen 2: resplandor</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_bloom_mcm_desc">
+		<text>Intensidad del resplandor alrededor de las zonas claras con las gafas Gen 2. 0,0 = sin resplandor, 1,0 = completo. Por defecto: 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_bloom_mcm">
+		<text>Gen 3: resplandor</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_bloom_mcm_desc">
+		<text>Intensidad del resplandor alrededor de las zonas claras con las gafas Gen 3. 0,0 = sin resplandor, 1,0 = completo. Por defecto: 0,4.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_halo_mcm">
+		<text>Gen 1: color del resplandor</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_halo_mcm_desc">
+		<text>Cuánto toma el resplandor el color de las gafas Gen 1. 0,0 = blanco, 1,0 = del color de las gafas. Por defecto: 1,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_halo_mcm">
+		<text>Gen 2: color del resplandor</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_halo_mcm_desc">
+		<text>Cuánto toma el resplandor el color de las gafas Gen 2. 0,0 = blanco, 1,0 = del color de las gafas. Por defecto: 0,6.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_halo_mcm">
+		<text>Gen 3: color del resplandor</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_halo_mcm_desc">
+		<text>Cuánto toma el resplandor el color de las gafas Gen 3. 0,0 = blanco, 1,0 = del color de las gafas. Por defecto: 0,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen1_image_blur_mcm">
+		<text>Gen 1: desenfoque general</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen1_image_blur_mcm_desc">
+		<text>Suavidad de toda la imagen con las gafas Gen 1. 0,0 = nítida, 1,0 = muy borrosa. El desenfoque cercano se suma a este. Por defecto: 0,5.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen2_image_blur_mcm">
+		<text>Gen 2: desenfoque general</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen2_image_blur_mcm_desc">
+		<text>Suavidad de toda la imagen con las gafas Gen 2. 0,0 = nítida, 1,0 = muy borrosa. El desenfoque cercano se suma a este. Por defecto: 0,0.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_gen3_image_blur_mcm">
+		<text>Gen 3: desenfoque general</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gen3_image_blur_mcm_desc">
+		<text>Suavidad de toda la imagen con las gafas Gen 3. 0,0 = nítida, 1,0 = muy borrosa. El desenfoque cercano se suma a este. Por defecto: 0,0.</text>
+	</string>
+	
+	<!-- In-game Settings Key -->
+	
+	<string id="ui_mcm_beef_nvg_title_ingame">
+		<text>Menú de la visión nocturna en el juego</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_config_key_mcm">
+		<text>Abrir el menú de la visión nocturna (modificador + tecla)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_config_key_mcm_desc">
+		<text>Pulsa la tecla modificadora y esta tecla para abrir el menú de la visión nocturna. Enciende antes las gafas. Los cambios se guardan en el MCM al momento. Por defecto: Mayús + M.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_ui_modifier_mcm">
+		<text>Tecla modificadora del menú</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ui_modifier_mcm_desc">
+		<text>Tecla que hay que mantener pulsada para abrir el menú. Por defecto: Mayús.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_brightness_steps_mcm">
+		<text>Niveles de brillo</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_brightness_steps_mcm_desc">
+		<text>Cuántos niveles de brillo hay (2 = solo mínimo y máximo, 9 = ajuste fino). Por defecto: 4.</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_nvg_brightness_cycle_mcm">
+		<text>Orden de los niveles de brillo</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_brightness_cycle_mcm_desc">
+		<text>«Ida y vuelta» sube y luego baja. «Cíclico» vuelve del máximo al mínimo de golpe.</text>
+	</string>
+	<string id="ui_mcm_lst_brightness_pingpong">
+		<text>Ida y vuelta</text>
+	</string>
+	<string id="ui_mcm_lst_brightness_wrap">
+		<text>Cíclico</text>
+	</string>
+	
+	<!-- Shader Scope Compat -->
+	
+	<string id="ui_mcm_beef_nvg_shader_scope_compat">
+		<text>Si tienes Shader Based 2D Scopes, marca esta casilla</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_shader_scope_compat_desc">
+		<text>Si tienes Shader Based 2D Scopes, tienes que marcar esta casilla para que funcionen bien con la visión nocturna. Si no, déjala sin marcar.</text>
+	</string>
+	
+	<!-- In-game UI slider labels -->
+	<string id="ui_nvg_lbl_washout">
+		<text>Umbral de saturación</text>
+	</string>
+	<string id="ui_nvg_lbl_near_blur">
+		<text>Desenfoque cercano</text>
+	</string>
+	<string id="ui_nvg_lbl_near_blur_range">
+		<text>Alcance cercano</text>
+	</string>
+	<string id="ui_nvg_lbl_color_r">
+		<text>Rojo</text>
+	</string>
+	<string id="ui_nvg_lbl_color_g">
+		<text>Verde</text>
+	</string>
+	<string id="ui_nvg_lbl_color_b">
+		<text>Azul</text>
+	</string>
+	<string id="ui_nvg_lbl_bloom">
+		<text>Resplandor</text>
+	</string>
+	<string id="ui_nvg_lbl_halo">
+		<text>Color del resplandor</text>
+	</string>
+	<string id="ui_nvg_lbl_image_blur">
+		<text>Desenfoque general</text>
+	</string>
+	
+	<string id="ui_mcm_beef_nvg_title_extras">
+		<text>Batería, indicador de brillo y sonidos</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_mcm">
+		<text>Efectos de batería baja</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_mcm_desc">
+		<text>Con poca batería la imagen se oscurece y parpadea, y al agotarse se apaga poco a poco en vez de cortarse de golpe.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_threshold_mcm">
+		<text>Umbral de batería baja</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_fx_threshold_mcm_desc">
+		<text>Carga (0,05 = 5 %, 0,50 = 50 %) por debajo de la cual empiezan los efectos de batería baja. Por defecto: 0,20.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_hud_mcm">
+		<text>Mostrar el indicador de brillo</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_hud_mcm_desc">
+		<text>Muestra un momento el nivel de brillo en pantalla al cambiarlo.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_sound_fx_mcm">
+		<text>Zumbido del tubo y clics con tono</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_sound_fx_mcm_desc">
+		<text>Suena el zumbido del intensificador al encender y apagar las gafas, y un clic más agudo al subir el brillo y más grave al bajarlo.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_whine_volume_mcm">
+		<text>Volumen del zumbido</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_whine_volume_mcm_desc">
+		<text>Volumen del zumbido del intensificador. Por defecto: 0,5.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_gain_log_mcm">
+		<text>Niveles de brillo logarítmicos</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_gain_log_mcm_desc">
+		<text>Reparte los niveles para que cada paso se note igual (0,5, 0,87, 1,5, 2,6 en vez de 0,5, 1,2, 1,9, 2,6). Desactívalo para los pasos lineales originales.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_dazzle_mcm">
+		<text>Deslumbramiento</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_dazzle_mcm_desc">
+		<text>Los fogonazos de tu arma y las explosiones que te alcanzan ciegan un momento las gafas. Las generaciones más nuevas se recuperan antes.</text>
+	</string>
+
+	<string id="ui_mcm_beef_nvg_nvg_battery_hud_mcm">
+		<text>Indicador de batería</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_battery_hud_mcm_desc">
+		<text>Muestra la carga abajo en la pantalla mientras llevas las gafas encendidas: verde, amarillo, naranja y rojo a medida que se gasta. Parpadea cuando casi no queda.</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_off">
+		<text>No</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_always">
+		<text>Siempre</text>
+	</string>
+	<string id="ui_mcm_lst_battery_hud_low">
+		<text>Solo si queda poca</text>
+	</string>
+
+
+	<string id="ui_mcm_beef_nvg_title_lens">
+		<text>Lente: lluvia, vaho y desgaste</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_rain_fx_mcm">
+		<text>Lluvia en la lente</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_rain_fx_mcm_desc">
+		<text>Caen gotas en la lente cuando estás a la intemperie con lluvia. Se secan a cubierto, y se quitan al subir y bajar las gafas.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_fog_fx_mcm">
+		<text>Vaho en la lente</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_fog_fx_mcm_desc">
+		<text>El ocular se empaña cuando te quedas sin aliento y cuando entras a cubierto viniendo del frío o de la lluvia.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_fx_strength_mcm">
+		<text>Intensidad de la lluvia y el vaho</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_fx_strength_mcm_desc">
+		<text>Cuánto se notan las gotas y el vaho. Por defecto: 0,8.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_wear_rate_mcm">
+		<text>Velocidad de desgaste</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_wear_rate_mcm_desc">
+		<text>Las explosiones, los golpes en la cabeza y el uso de día gastan el tubo: más grano y manchas negras permanentes. Para repararlo, haz clic derecho sobre las gafas en el inventario (gasta transistores, condensadores y resistencias, uno de cada). 0 = sin desgaste. Por defecto: 1.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_preview_mcm">
+		<text>Vista previa de los efectos de lente</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_lens_preview_mcm_desc">
+		<text>Muestra el efecto elegido durante 30 segundos con las gafas encendidas y luego se desactiva sola. Para pararla antes, elige «No» y pulsa Aplicar, o quítate las gafas.</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_off">
+		<text>No</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_rain">
+		<text>Lluvia</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_fog">
+		<text>Vaho</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_wear">
+		<text>Desgaste</text>
+	</string>
+	<string id="ui_mcm_lst_lens_preview_all">
+		<text>Todo</text>
+	</string>
+	<string id="st_bnvg_service">
+		<text>Revisar la óptica, desgaste</text>
+	</string>
+	<string id="st_bnvg_service_need">
+		<text>Piezas necesarias:</text>
+	</string>
+	<string id="st_bnvg_service_done">
+		<text>La óptica ha quedado como nueva.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_title_ir">
+		<text>Infrarrojo y térmica</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_key_mcm">
+		<text>Tecla del iluminador infrarrojo</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_key_mcm_desc">
+		<text>Enciende y apaga el iluminador infrarrojo con las gafas puestas. Ilumina lo que tienes delante, útil donde no hay luz que amplificar. Gasta batería extra y se apaga con las gafas. Por defecto: X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_mod_mcm">
+		<text>Iluminador infrarrojo: tecla extra</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_strength_mcm">
+		<text>Potencia del iluminador infrarrojo</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_strength_mcm_desc">
+		<text>Fuerza del haz infrarrojo. Por defecto: 0,7.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_key_mcm">
+		<text>Tecla de la térmica</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_key_mcm_desc">
+		<text>Enciende y apaga la fusión térmica con las gafas puestas: las personas y los mutantes a la vista destacan por su calor. No atraviesa paredes. Gasta batería extra. Por defecto: Mayús + X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_mod_mcm">
+		<text>Térmica: tecla extra</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_gen_mcm">
+		<text>Gafas con térmica</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_gen_mcm_desc">
+		<text>Qué gafas tienen el canal térmico. Por defecto: solo Gen 3.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_style_mcm">
+		<text>Estilo de la térmica</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_style_mcm_desc">
+		<text>Cómo se marcan los cuerpos calientes: su contorno, la silueta rellena o ambos. Por defecto: contorno.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_color_mcm">
+		<text>Color de la térmica</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_drain_mcm">
+		<text>Gasto extra de batería</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_ir_drain_mcm_desc">
+		<text>Batería que gastan el iluminador infrarrojo y la térmica. 0 = sin gasto extra. Por defecto: 1.</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen3">
+		<text>Solo Gen 3</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen2">
+		<text>Gen 2 y Gen 3</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_gen1">
+		<text>Todas</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_none">
+		<text>Ninguna</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_outline">
+		<text>Contorno</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_fill">
+		<text>Relleno</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_both">
+		<text>Ambos</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_orange">
+		<text>Naranja</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_white">
+		<text>Blanco</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_red">
+		<text>Rojo</text>
+	</string>
+	<string id="st_bnvg_no_thermal">
+		<text>Estas gafas no tienen canal térmico.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_fire_mcm">
+		<text>Térmica: mostrar el fuego</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_fire_mcm_desc">
+		<text>Las hogueras y las llamas también destacan por su calor. Por defecto: sí.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_cool_mcm">
+		<text>Enfriamiento de los cadáveres (segundos)</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_cool_mcm_desc">
+		<text>Cuánto tarda un cadáver en perder el calor. 0 = nunca lo pierde. Por defecto: 60.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_zombie_mcm">
+		<text>Zombis fríos</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_thermal_zombie_mcm_desc">
+		<text>Los zombis mutantes no desprenden calor, así que la térmica no los marca. Los stalkers zombificados siguen calientes. Por defecto: no.</text>
+	</string>
+	<string id="ui_mcm_lst_thermal_iron">
+		<text>Cámara térmica</text>
+	</string>
+	<string id="st_bnvg_ui_title">
+		<text>VISIÓN NOCTURNA</text>
+	</string>
+	<string id="st_bnvg_ui_tab_image">
+		<text>Imagen</text>
+	</string>
+	<string id="st_bnvg_ui_tab_view">
+		<text>Vista</text>
+	</string>
+	<string id="st_bnvg_ui_tab_ir">
+		<text>IR / Térmica</text>
+	</string>
+	<string id="st_bnvg_ui_tab_lens">
+		<text>Lente</text>
+	</string>
+	<string id="st_bnvg_ui_brightness">
+		<text>Brillo</text>
+	</string>
+	<string id="st_bnvg_ui_brightness_desc">
+		<text>Los mismos niveles de brillo que al pulsar la tecla de visión nocturna.</text>
+	</string>
+	<string id="st_bnvg_ui_whiteout">
+		<text>Umbral de saturación</text>
+	</string>
+	<string id="st_bnvg_ui_bloom">
+		<text>Resplandor</text>
+	</string>
+	<string id="st_bnvg_ui_bloom_sat">
+		<text>Color del resplandor</text>
+	</string>
+	<string id="st_bnvg_ui_image_blur">
+		<text>Desenfoque general</text>
+	</string>
+	<string id="st_bnvg_ui_near_blur">
+		<text>Desenfoque cercano</text>
+	</string>
+	<string id="st_bnvg_ui_near_range">
+		<text>Alcance cercano</text>
+	</string>
+	<string id="st_bnvg_ui_tubes">
+		<text>Tubos</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1">
+		<text>Uno</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1l">
+		<text>Uno, izquierda</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_1r">
+		<text>Uno, derecha</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_2">
+		<text>Dos</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_4">
+		<text>Cuatro</text>
+	</string>
+	<string id="st_bnvg_ui_tubes_4c">
+		<text>Cuatro, clásico</text>
+	</string>
+	<string id="st_bnvg_ui_around">
+		<text>Alrededor de los tubos</text>
+	</string>
+	<string id="st_bnvg_ui_around_desc">
+		<text>Lo que se ve fuera de los tubos: desenfocado, negro o la vista normal.</text>
+	</string>
+	<string id="st_bnvg_ui_around_blur">
+		<text>Desenfocado</text>
+	</string>
+	<string id="st_bnvg_ui_around_black">
+		<text>Negro</text>
+	</string>
+	<string id="st_bnvg_ui_around_clear">
+		<text>Vista normal</text>
+	</string>
+	<string id="st_bnvg_ui_color">
+		<text>Color</text>
+	</string>
+	<string id="st_bnvg_ui_color_desc">
+		<text>Elige un color, o mezcla el tuyo con las barras de rojo, verde y azul.</text>
+	</string>
+	<string id="st_bnvg_ui_red">
+		<text>Rojo</text>
+	</string>
+	<string id="st_bnvg_ui_green">
+		<text>Verde</text>
+	</string>
+	<string id="st_bnvg_ui_blue">
+		<text>Azul</text>
+	</string>
+	<string id="st_bnvg_ui_ir">
+		<text>Iluminador infrarrojo</text>
+	</string>
+	<string id="st_bnvg_ui_ir_power">
+		<text>Potencia infrarroja</text>
+	</string>
+	<string id="st_bnvg_ui_thermal">
+		<text>Térmica</text>
+	</string>
+	<string id="st_bnvg_ui_th_style">
+		<text>Estilo térmico</text>
+	</string>
+	<string id="st_bnvg_ui_th_color">
+		<text>Color térmico</text>
+	</string>
+	<string id="st_bnvg_ui_th_color_desc">
+		<text>Color de las personas y los mutantes que marca la térmica.</text>
+	</string>
+	<string id="st_bnvg_ui_th_fire">
+		<text>Mostrar el fuego</text>
+	</string>
+	<string id="st_bnvg_ui_th_cool">
+		<text>Enfriar cadáveres en</text>
+	</string>
+	<string id="st_bnvg_ui_th_zombie">
+		<text>Zombis fríos</text>
+	</string>
+	<string id="st_bnvg_ui_never">
+		<text>Nunca</text>
+	</string>
+	<string id="st_bnvg_ui_th_gen">
+		<text>Disponible en</text>
+	</string>
+	<string id="st_bnvg_ui_drain">
+		<text>Gasto extra de batería</text>
+	</string>
+	<string id="st_bnvg_ui_rain">
+		<text>Lluvia en la lente</text>
+	</string>
+	<string id="st_bnvg_ui_fog">
+		<text>Vaho en la lente</text>
+	</string>
+	<string id="st_bnvg_ui_lens_power">
+		<text>Fuerza de lluvia y vaho</text>
+	</string>
+	<string id="st_bnvg_ui_wear">
+		<text>Velocidad de desgaste</text>
+	</string>
+	<string id="st_bnvg_ui_preview">
+		<text>Vista previa</text>
+	</string>
+	<string id="st_bnvg_ui_preview_desc">
+		<text>Muestra el efecto elegido durante 30 segundos. Para pararlo antes, elige «No».</text>
+	</string>
+	<string id="st_bnvg_ui_dazzle">
+		<text>Deslumbramiento</text>
+	</string>
+	<string id="st_bnvg_ui_bat_fx">
+		<text>Efectos de batería baja</text>
+	</string>
+	<string id="st_bnvg_ui_bat_hud">
+		<text>Indicador de batería</text>
+	</string>
+	<string id="st_bnvg_ui_on">
+		<text>SÍ</text>
+	</string>
+	<string id="st_bnvg_ui_off">
+		<text>NO</text>
+	</string>
+	<string id="st_bnvg_ui_na">
+		<text>No disponible</text>
+	</string>
+	<string id="st_bnvg_ui_reset">
+		<text>Restablecer página</text>
+	</string>
+	<string id="st_bnvg_ui_close">
+		<text>Cerrar</text>
+	</string>
+</string_table>

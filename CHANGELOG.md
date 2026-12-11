@@ -5,6 +5,7 @@ Changes made on top of BetterBeefsNVG.
 ## 2026-12-11
 
 ### Added
+- Spanish translation of the in-game text and MCM options.
 - Thermal also highlights fire.
 - "Thermal camera" color, and a fill style with volume.
 - Corpses cool down (60 s by default, adjustable).

@@ -45,7 +45,7 @@ Improved night vision for **S.T.A.L.K.E.R. Anomaly / GAMMA**. Built on *BetterBe
 
 Tested on GAMMA at 3440×1440 (21:9). Layouts for 16:9 and 4:3 are included, but have only been checked in a simulator, not in game.
 
-In-game text is available in English, Russian and Ukrainian.
+In-game text is available in English, Spanish, Russian and Ukrainian. Spanish is used when the game language is set to `spa` (for example, by the GAMMA Spanish translation).
 
 ## Installation (Mod Organizer 2)
 
