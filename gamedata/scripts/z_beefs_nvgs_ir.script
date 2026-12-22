@@ -113,13 +113,14 @@ local function pressed(key, bind_key, mod)
 	return mod == 0 or not (ui_mcm and ui_mcm.get_mod_key) or ui_mcm.get_mod_key(mod)
 end
 
-function on_key_press(key)
-	if key ~= ir_key and key ~= th_key then return end
-	if not nvg_on() or device():is_paused() or not actor_menu.is_hud_free() then return end
+-- Returns true if the key belongs to the illuminator or thermal right now
+local function handle_key(key)
+	if key ~= ir_key and key ~= th_key then return false end
+	if not nvg_on() or device():is_paused() or not actor_menu.is_hud_free() then return false end
 	local ir, th = pressed(key, ir_key, ir_mod), pressed(key, th_key, th_mod)
-	if not (ir or th) then return end
+	if not (ir or th) then return false end
 	local tg = time_global()
-	if tg < last_toggle_tg + 150 then return end
+	if tg < last_toggle_tg + 150 then return true end
 	last_toggle_tg = tg
 	-- Same key for both: the combination that needs an extra key wins
 	if th and (not ir or th_mod ~= 0) and not (ir and ir_mod ~= 0 and th_mod == 0) then
@@ -127,6 +128,19 @@ function on_key_press(key)
 	else
 		toggle_ir()
 	end
+	return true
+end
+
+-- Keeps the game action bound to the same key from running too (GAMMA uses X to toggle sprint).
+-- Only while the NVG is on; otherwise the key works as usual
+function on_before_key_press(key, bind, dis, flags)
+	if flags and flags.ret_value == false then return end -- already taken by another script
+	if handle_key(key) and flags then flags.ret_value = false end
+end
+
+-- In case the previous callback does not run. If both do, the 150 ms limit avoids toggling twice
+function on_key_press(key)
+	handle_key(key)
 end
 
 -----------------------------------------------------------------------------
@@ -194,6 +208,7 @@ end
 
 function on_game_start()
 	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("on_before_key_press", on_before_key_press)
 	RegisterScriptCallback("on_key_press", on_key_press)
 	if USE_MARSHAL then
 		RegisterScriptCallback("save_state", save_state)

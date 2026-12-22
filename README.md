@@ -65,6 +65,8 @@ The first load may take longer while the game recompiles the shaders.
 
 The infrared, thermal and menu keys can be changed in MCM.
 
+While the goggles are on, the infrared and thermal keys do not trigger any game action bound to the same key. In GAMMA, `X` also toggles sprint: to keep using it with the goggles on, change one of the two keys.
+
 ## Menu
 
 ![In-game menu (mockup)](docs/img/menu.jpg)

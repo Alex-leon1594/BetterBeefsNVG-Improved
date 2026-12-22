@@ -4,6 +4,9 @@ Changes made on top of BetterBeefsNVG.
 
 ## 2026-12-22
 
+### Changed
+- While the goggles are on, the infrared and thermal keys no longer trigger the game action bound to the same key (`X` toggles sprint in GAMMA).
+
 ### Fixed
 - The image could stay on after the battery ran out a second time (with Anomaly's original event queue).
 - A shader parameter went out of range when turning on with a low battery or during an emission.
