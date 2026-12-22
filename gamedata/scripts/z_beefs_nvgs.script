@@ -83,13 +83,13 @@ local restore_retry_count = 0    -- retry counter for restore attempts
 local restore_max_retries = 20   -- max retries before giving up (~2 seconds at 0.1s interval)
 local vignette_amount = 0.05		-- standard vignette value
 local vignette_current = 1.0		-- current vignette value, for turn-on/ turn-off effect
-local vignette_speed = 1.4 -- how fast vignette changes
+local vignette_speed = 1.4 -- how fast vignette changes (factor per 1/60 s)
 local glitch_power = 0			-- how much 'glitch' to add to NVGs
 local nvg_mode = 0			-- overlay preset
 local crt_latch = false       -- latches crt effect on turn-on
 local flip_latch = false		-- latches flip down effect on turn-on
 -- FDDA: removed nv_eff = {} (replaced with structured table below)
-local flip_speed = 1.4			-- how fast to flip down
+local flip_speed = 1.4			-- how fast to flip down (factor per 1/60 s)
 local flip_down = 1			-- flip down value (1 all the way up, 100 all the way down)
 
 -- Low battery, gain indicator and sounds
@@ -314,8 +314,10 @@ function pack_nvg_data()
 	local glitch_eff = math.max(glitch_power, battery_glitch)       -- emission/psi, or low battery flicker
 	local y_1 = tostring(math.max(1, math.min(99, math.floor(gain_eff * 10))))        -- Gain Adjust (0.1 to 3) -- outputs 1.y to 30.y in 1. increment
 	local y_2 = tostring(math.floor(wo * 20 + 0.5) - 1)           -- Washout Thresh (0.05-0.50) - digit 0-9
-	local z_1 = tostring(math.floor(vignette_current * 100))       -- Vignette Amount (0.0 to 1.0) outputs 0.z to 100.z in 1. increment
-	local z_2 = tostring(math.max(0, math.min(9, math.floor(glitch_eff * 10 + 0.001))))            -- Glitch Power (0.0 - 0.9) - outputs z.0 to z.9 in .1 increment
+	local glitch_q = math.max(0, math.min(9, math.floor(glitch_eff * 10 + 0.001)))
+	-- With glitch, the vignette stops at 99: 100.1 and above is out of the [-100, 100] range
+	local z_1 = tostring(math.min(math.floor(vignette_current * 100), glitch_q > 0 and 99 or 100))       -- Vignette Amount (0.0 to 1.0) outputs 0.z to 100.z in 1. increment
+	local z_2 = tostring(glitch_q)            -- Glitch Power (0.0 - 0.9) - outputs z.0 to z.9 in .1 increment
 	local w_1 = tostring((math.floor(nvg_gain_offset * 10)) )      -- Gain Offset (0.5 to 3.0) - outputs 5.w to 30.w in 1. increment
 	local w_2 = tostring(math.floor(nvg_mode + 0.5))                  		       -- Mode (0,1) - outputs w.0 or w.1 depending on mode
 
@@ -441,9 +443,10 @@ local function update_battery_fx()
 	return false
 end
 
+-- Only called from shutdown_fade_step, which removes the event by returning true. Do not call
+-- RemoveTimeEvent here: the queue would count the removal twice and drop the next fade-out halfway
 local function finish_shutdown_fade()
 	shutdown_fade_active = false
-	RemoveTimeEvent("bnvg_shutdown", "fade")
 	battery_gain_factor = 1.0
 	battery_glitch = 0
 	vignette_current = 1.0
@@ -500,17 +503,20 @@ end
 
 -- Muzzle flash of your own weapon
 function actor_on_weapon_fired(obj, wpn)
-	if not (dazzle_enabled and item_device.nv_state) or zoomed_in or disable_nvg then return end
+	if not item_device.nv_state or zoomed_in or disable_nvg then return end
 	if obj and obj.id and obj:id() ~= AC_ID then return end
+	-- Wear does not depend on the dazzle option
+	if z_beefs_nvgs_lens and z_beefs_nvgs_lens.on_shot then z_beefs_nvgs_lens.on_shot() end
+	if not dazzle_enabled then return end
 	local w = wpn or (db.actor and db.actor:active_item())
 	local amount = DAZZLE_SHOT[nvg_generation] or 0.6
 	if w and w.weapon_is_silencer and w:weapon_is_silencer() then amount = amount * 0.35 end
 	dazzle_level = math.max(dazzle_level, amount)
-	if z_beefs_nvgs_lens and z_beefs_nvgs_lens.on_shot then z_beefs_nvgs_lens.on_shot() end
 end
 
 -- Explosion that hits you: strong flash
-function actor_on_before_hit(shit, bone_id)
+function actor_on_before_hit(shit, bone_id, flags)
+	if flags and flags.ret_value == false then return end -- hit canceled by another script
 	if not (dazzle_enabled and item_device.nv_state) or zoomed_in or disable_nvg then return end
 	if not (shit and shit.type == hit.explosion) then return end
 	dazzle_level = 1
@@ -861,10 +867,12 @@ end
 --			SIMUALATE FLIPPING DOWN AND TURNING ON NVGS
 -----------------------------------------------------------------------------
 
-function state_change_effect()
+-- dt in seconds: the animation lasts the same at any frame rate
+function state_change_effect(dt)
+	local steps = (dt or 1 / 60) * 60
 	if not flip_latch and item_device.nv_state then
 		if flip_down < 100 then
-			flip_down = flip_down * flip_speed
+			flip_down = flip_down * flip_speed ^ steps
 		end
 		
 		if flip_down >= 100 then
@@ -875,7 +883,7 @@ function state_change_effect()
 	
 	if flip_latch and not crt_latch and item_device.nv_state then
 		if vignette_current > vignette_amount then
-			vignette_current = vignette_current * ( 1 / vignette_speed)
+			vignette_current = vignette_current * ( 1 / vignette_speed) ^ steps
 		end
 
 		if vignette_current <= vignette_amount then
@@ -985,7 +993,7 @@ function pda_check(npc,info_id)
 				clear_nvg_shader_params()
 				disable_nvg = true
 			end
-		elseif info_id == "ui_pda_hide" and not nvg_stays_pda then
+		elseif info_id == "ui_pda_hide" then -- also if the option was changed with the PDA open
 			if disable_nvg then
 				disable_nvg = false
 				update_nvgs()
@@ -1007,7 +1015,7 @@ function actor_on_update()
 
 	local changed = false
 	if (not crt_latch or not flip_latch) and item_device.nv_state then
-		state_change_effect()
+		state_change_effect(dt)
 		changed = true
 	end
 	-- Flashes (every frame; update_nvgs does not resend if nothing changed)
@@ -1149,7 +1157,9 @@ local function load_state(mdata)
 
 		-- New format: step index + direction
 		if mdata.beef_nvg.nvg_brightness_step ~= nil then
-			nvg_brightness_step = mdata.beef_nvg.nvg_brightness_step
+			-- The number of levels or the gain range may have changed since the save
+			nvg_brightness_step = math.max(0, math.min(nvg_brightness_steps - 1, mdata.beef_nvg.nvg_brightness_step))
+			nvg_gain_current = gain_for_step(nvg_brightness_step, nvg_brightness_steps)
 			nvg_brightness_direction = mdata.beef_nvg.nvg_brightness_direction or 1
 		else
 			-- Backward compat: reconstruct step from saved gain

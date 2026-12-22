@@ -2,6 +2,17 @@
 
 Changes made on top of BetterBeefsNVG.
 
+## 2026-12-22
+
+### Fixed
+- The image could stay on after the battery ran out a second time (with Anomaly's original event queue).
+- A shader parameter went out of range when turning on with a low battery or during an emission.
+- The turn-on animation ran faster at higher frame rates. It now always lasts as long as it did at 60 FPS.
+- Turning off dazzle also turned off wear from your own shots.
+- Explosions canceled by another mod still caused dazzle.
+- The brightness level could be out of range after loading a save with fewer levels configured.
+- The goggles stayed off after closing the PDA if "NVGs stay on when viewing PDA" was turned on while it was open.
+
 ## 2026-12-11
 
 ### Added
