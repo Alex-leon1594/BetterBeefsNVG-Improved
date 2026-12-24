@@ -579,9 +579,15 @@ local lowered_anm_classes = {
 
 -- FDDA: rewrote set_nightvision with play_animation gate and nv_eff table lookup
 play_animation = false
+-- Beef's NVG item_device.script does not set play_animation (only the FDDA one does), so the
+-- night vision key is also detected here. Battery cut-offs and unequipping stay unanimated.
+local nv_key_time = nil			-- when the key was pressed; nil if released or already used
+local nv_key_window = 1500		-- ms after the press in which a toggle counts as made with the key
 item_device.set_nightvision = function (section, state)
-	if mcm_enable_nvg_animation and play_animation then
-		play_animation = false
+	local animate = play_animation or (nv_key_time and time_global() - nv_key_time < nv_key_window)
+	play_animation = false
+	nv_key_time = nil
+	if mcm_enable_nvg_animation and animate then
 		set_nightvision_animated(section, state)
 		return
 	end
@@ -1079,6 +1085,8 @@ local function try_open_settings()
 end
 
 function on_key_press(key)
+	if dik_to_bind(key) == key_bindings.kNIGHT_VISION then nv_key_time = time_global() end
+
 	if not db.actor then return end
 	-- Track shift as fallback for non-MCM setups
 	if key == DIK_keys.DIK_LSHIFT or key == DIK_keys.DIK_RSHIFT then
@@ -1099,6 +1107,8 @@ function on_before_key_press(key, bind, dis, flags)
 end
 
 function on_key_release(key)
+	if dik_to_bind(key) == key_bindings.kNIGHT_VISION then nv_key_time = nil end
+
 	if key == DIK_keys.DIK_LSHIFT or key == DIK_keys.DIK_RSHIFT then
 		shift_held = false
 	end
