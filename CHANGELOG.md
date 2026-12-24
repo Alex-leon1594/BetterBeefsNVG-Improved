@@ -2,7 +2,7 @@
 
 Changes made on top of BetterBeefsNVG.
 
-## Unreleased
+## 2026-12-24 (v1.0.1)
 
 ### Fixed
 - With FDDA Redone, the night vision key skipped the goggles animation if the `item_device.script` from Beef's NVG had priority over the one from FDDA.
