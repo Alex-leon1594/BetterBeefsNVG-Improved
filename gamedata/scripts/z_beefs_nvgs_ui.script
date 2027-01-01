@@ -123,7 +123,7 @@ local PAGES = {
 	{ id = "view", rows = {
 		list("tubes", "nvg_genN_tubes_mcm", { {1.0, "st_bnvg_ui_tubes_1"}, {1.1, "st_bnvg_ui_tubes_1l"}, {1.2, "st_bnvg_ui_tubes_1r"},
 			{2.0, "st_bnvg_ui_tubes_2"}, {4.0, "st_bnvg_ui_tubes_4"}, {4.1, "st_bnvg_ui_tubes_4c"} }),
-		list("around", "nvg_genN_mode_mcm", { {0, "st_bnvg_ui_around_blur"}, {1, "st_bnvg_ui_around_black"}, {3, "st_bnvg_ui_around_clear"} }, "st_bnvg_ui_around_desc"),
+		list("around", "nvg_genN_mode_mcm", { {0, "st_bnvg_ui_around_blur"}, {1, "st_bnvg_ui_around_black"}, {4, "st_bnvg_ui_around_dim"}, {3, "st_bnvg_ui_around_clear"} }, "st_bnvg_ui_around_desc"),
 		{ kind = "swatches", label = "color", desc = "st_bnvg_ui_color_desc",
 			reset = function()
 				store("nvg_genN_color_preset_mcm", z_beefs_nvgs_mcm.get_default(full_key("nvg_genN_color_preset_mcm")))

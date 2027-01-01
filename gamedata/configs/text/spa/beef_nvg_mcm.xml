@@ -166,6 +166,9 @@
 	<string id="ui_mcm_lst_black_background">
 		<text>Negro</text>
 	</string>
+	<string id="ui_mcm_lst_dimmed_background">
+		<text>Oscurecido</text>
+	</string>
 	
 	<string id="ui_mcm_lst_image_overlay">
 		<text>(Sin implementar) Imagen</text>
@@ -365,6 +368,15 @@
 	</string>
 	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm_desc">
 		<text>Hasta qué distancia llega el desenfoque cercano con las gafas Gen 3. 1 = solo lo muy cercano, 9 = llega lejos. Por defecto: 2.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_key_mcm">
+		<text>Tecla de enfoque</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_key_mcm_desc">
+		<text>Cambia el enfoque de los tubos entre lejos y cerca con las gafas puestas. Enfocando cerca, el arma y lo que tienes al alcance de la mano se ven nítidos y lo lejano se desenfoca. La fuerza es la del desenfoque cercano de cada generación, así que con 0,0 la tecla no hace nada. Por defecto: Alt + X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_mod_mcm">
+		<text>Enfoque: tecla extra</text>
 	</string>
 	
 	<!-- Bloom, Bloom Saturation & Image Blur Settings -->
@@ -803,13 +815,16 @@
 		<text>Alrededor de los tubos</text>
 	</string>
 	<string id="st_bnvg_ui_around_desc">
-		<text>Lo que se ve fuera de los tubos: desenfocado, negro o la vista normal.</text>
+		<text>Lo que se ve fuera de los tubos: desenfocado, negro, oscurecido o la vista normal.</text>
 	</string>
 	<string id="st_bnvg_ui_around_blur">
 		<text>Desenfocado</text>
 	</string>
 	<string id="st_bnvg_ui_around_black">
 		<text>Negro</text>
+	</string>
+	<string id="st_bnvg_ui_around_dim">
+		<text>Oscurecido</text>
 	</string>
 	<string id="st_bnvg_ui_around_clear">
 		<text>Vista normal</text>

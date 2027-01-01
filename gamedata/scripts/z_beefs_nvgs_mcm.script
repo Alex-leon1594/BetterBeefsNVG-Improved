@@ -46,6 +46,9 @@ local defaults = {
 	["nvg_gen1_near_blur_range_mcm"] = 8,
 	["nvg_gen2_near_blur_range_mcm"] = 2,
 	["nvg_gen3_near_blur_range_mcm"] = 2,
+	-- Focus key. Extra key: 0=none, 1=shift, 2=ctrl, 3=alt
+	["nvg_focus_key_mcm"] = DIK_keys.DIK_X,
+	["nvg_focus_mod_mcm"] = 3,
 	-- Bloom strength per generation (0.0 = no bloom, 1.0 = full bloom)
 	["nvg_gen1_bloom_mcm"] = 1.0,
 	["nvg_gen2_bloom_mcm"] = 1.0,
@@ -138,9 +141,9 @@ function on_mcm_load()
 			{id = "nvg_gen1_tubes_mcm", type = "list", val = 2, content={ {1.0,"single_centered"} , {1.1,"single_left"}, {1.2,"single_right"}, {2.0,"dual_centered"}, {4.0,"quad_centered"}, {4.1,"quad_centered_classic"}}, def=1.0},
 			{id = "nvg_gen2_tubes_mcm", type = "list", val = 2, content={ {1.0,"single_centered"} , {1.1,"single_left"}, {1.2,"single_right"}, {2.0,"dual_centered"}, {4.0,"quad_centered"}, {4.1,"quad_centered_classic"}}, def=2.0},
 			{id = "nvg_gen3_tubes_mcm", type = "list", val = 2, content={ {1.0,"single_centered"} , {1.1,"single_left"}, {1.2,"single_right"}, {2.0,"dual_centered"}, {4.0,"quad_centered"}, {4.1,"quad_centered_classic"}}, def=4.0},
-			{id = "nvg_gen1_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}}, def=3.0},
-			{id = "nvg_gen2_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}}, def=0.0},
-			{id = "nvg_gen3_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}}, def=1.0},
+			{id = "nvg_gen1_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}, {4.0,"dimmed_background"}}, def=3.0},
+			{id = "nvg_gen2_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}, {4.0,"dimmed_background"}}, def=0.0},
+			{id = "nvg_gen3_mode_mcm", type = "list", val = 2, content={ {0.0,"blurred_background"} , {1.0,"black_background"}, {2.0,"image_overlay"}, {3.0,"clear_vision"}, {4.0,"dimmed_background"}}, def=1.0},
 			-- Color Settings
 			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_color",size= {512,50},spacing= 20 },
 			-- Gen 1 Color
@@ -178,6 +181,9 @@ function on_mcm_load()
 			{id = "nvg_gen1_near_blur_range_mcm", type = "track", val = 2, min=1,max=9,step=1, def = 8},
 			{id = "nvg_gen2_near_blur_range_mcm", type = "track", val = 2, min=1,max=9,step=1, def = 2},
 			{id = "nvg_gen3_near_blur_range_mcm", type = "track", val = 2, min=1,max=9,step=1, def = 2},
+			{id = "nvg_focus_key_mcm", type = "key_bind", val = 2, def = DIK_keys.DIK_X},
+			{id = "nvg_focus_mod_mcm", type = ui_mcm.kb_mod_radio, val = 2, def = 3, hint = "mcm_kb_modifier",
+				content = { {0,"mcm_kb_mod_none"}, {1,"mcm_kb_mod_shift"}, {2,"mcm_kb_mod_ctrl"}, {3,"mcm_kb_mod_alt"} }},
 			-- Bloom & Halo & Image Blur Settings
 			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_beef_nvg_title_effects",size= {512,50},spacing= 20 },
 			{id = "nvg_gen1_bloom_mcm", type = "track", val = 2, min=0.0,max=1.0,step=0.1, def = 1.0},

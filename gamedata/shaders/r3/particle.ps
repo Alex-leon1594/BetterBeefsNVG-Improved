@@ -18,7 +18,7 @@ struct v2p
 #define	DEPTH_EPSILON	0.1h
 //////////////////////////////////////////////////////////////////////////////////////////
 // Pixel
-bnvg_fire_out main( v2p I )
+float4 bnvg_particle_color( v2p I )
 {
 	float4 result = I.c * s_base.Sample(smp_base, I.tc0);
 
@@ -37,6 +37,20 @@ bnvg_fire_out main( v2p I )
 
 	clip(result.a - (0.01f / 255.0f));
 	result.a *= I.fog*I.fog; // ForserX: Port Skyloader fog fix
+	return result;
+}
+
+#ifdef main
+// Included by a shader that renames main and wraps it, expecting the stock color only
+// (3DSS 5.06+ models_xanomaly_heat.ps): no fire heat there
+float4 main( v2p I ) : SV_Target
+{
+	return bnvg_particle_color(I);
+}
+#else
+bnvg_fire_out main( v2p I )
+{
+	float4 result = bnvg_particle_color(I);
 
 	bnvg_fire_out O;
 	O.color = result;
@@ -48,3 +62,4 @@ bnvg_fire_out main( v2p I )
 	}
 	return O;
 }
+#endif

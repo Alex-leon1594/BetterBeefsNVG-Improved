@@ -165,6 +165,9 @@
 	<string id="ui_mcm_lst_black_background">
 		<text>Black Overlay</text>
 	</string>
+	<string id="ui_mcm_lst_dimmed_background">
+		<text>Dimmed</text>
+	</string>
 	
 	<string id="ui_mcm_lst_image_overlay">
 		<text>(Not implemented) Image Overlay</text>
@@ -364,6 +367,15 @@
 	</string>
 	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm_desc">
 		<text>How far the near blur reaches in meters for Gen 3 NVGs. 1 = very close objects only, 9 = extends far. Default 2.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_key_mcm">
+		<text>Focus key</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_key_mcm_desc">
+		<text>Switches the focus of the tubes between far and near while the NVG is on. Focused near, the weapon and what is within arm's reach look sharp and the distance is blurred. The blur is as strong as the near blur amount of each generation, so with 0.0 the key has no effect. Default: Alt + X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_mod_mcm">
+		<text>Focus: extra key</text>
 	</string>
 	
 	<!-- Bloom, Bloom Saturation & Image Blur Settings -->
@@ -802,13 +814,16 @@
 		<text>Around the tubes</text>
 	</string>
 	<string id="st_bnvg_ui_around_desc">
-		<text>What you see outside the tubes: blurred, black, or the normal view.</text>
+		<text>What you see outside the tubes: blurred, black, dimmed, or the normal view.</text>
 	</string>
 	<string id="st_bnvg_ui_around_blur">
 		<text>Blurred</text>
 	</string>
 	<string id="st_bnvg_ui_around_black">
 		<text>Black</text>
+	</string>
+	<string id="st_bnvg_ui_around_dim">
+		<text>Dimmed</text>
 	</string>
 	<string id="st_bnvg_ui_around_clear">
 		<text>Normal view</text>

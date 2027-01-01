@@ -2,6 +2,24 @@
 
 Changes made on top of BetterBeefsNVG.
 
+## 2027-01-01 (v1.1.1)
+
+### Added
+- Focus key (`Alt + X` by default): switches the tubes between far and near focus.
+- "Dimmed" option for the view around the tubes.
+- Reflection of the image on the eyepiece ring.
+- Corpses cool unevenly: arms, legs and head lose heat before the torso.
+- Thermal outlines also mark limbs in front of the body.
+
+### Changed
+- Near blur gets wider the further something is from the focus, instead of fading in a fixed-size blur, and keeps clean edges around sharp objects.
+- Film grain is finer, stronger in the dark and weaker where there is light.
+- Inside the lens of a magnifying 3DSS scope, infrared light is even (off in thermal scopes), and thermal vision and near blur are not applied. They did not line up with the magnified image.
+
+### Fixed
+- Four shaders that include `particle.ps` did not compile with this mod enabled: `models_xanomaly_heat.ps` from 3DSS 5.06 and the three `bus_mask_particle*.ps` from NextRay Engine.
+- Sharpening darkened the image where there was fogging or water on the lens.
+
 ## 2026-12-24 (v1.0.1)
 
 ### Fixed

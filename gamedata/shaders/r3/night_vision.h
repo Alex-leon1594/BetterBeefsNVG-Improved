@@ -16,6 +16,8 @@ Texture2D s_heat;
 // indiesunpraiser - Panoramic GPNVG-18, tonemap,     //
 //                   bloom, halo, distance falloff,   //
 //                   per-gen pipeline params          //
+// Trohm         - Ideas from NextGenNVG: focus key,  //
+//                   ring reflection, dimmed outside  //
 //                                                    //
 // Free to distribute and adapt with credit.          //
 
@@ -68,9 +70,12 @@ Texture2D s_heat;
 // Decimal part of shader_param_7: 1st digit = original setting, digits 2-3 = lens effects (0..99)
 #define bnvg_digit1(v)  float(floor(round(frac(v) * 1000.0) / 100.0 + 0.001))
 #define bnvg_digit23(v) float(fmod(round(frac(v) * 1000.0), 100.0) / 99.0)
-// Decimal part of shader_param_7.w, 4 digits: near_blur (0..20) * 275 + IR illuminator (0..10) * 25 + thermal fusion (0..24)
+// Decimal part of shader_param_7.w, 4 digits: focus (0..35) * 275 + IR illuminator (0..10) * 25 + thermal fusion (0..24)
+// Focus: 0..20 = focused far, blur of what is near (0..1). 21..35 = focused near, blur of what is far (1/15..1)
 #define bnvg_w4 float(round(frac(shader_param_7.w) * 10000.0))
-#define bnvg_near_blur   float(floor(bnvg_w4 / 275.0 + 0.0001) / 20.0)
+#define bnvg_focus_code  float(floor(bnvg_w4 / 275.0 + 0.0001))
+#define bnvg_focus_near  bool(bnvg_focus_code > 20.5)
+#define bnvg_focus_blur  float(bnvg_focus_near ? (bnvg_focus_code - 20.0) / 15.0 : bnvg_focus_code / 20.0)
 #define bnvg_ir_level    float(floor(fmod(bnvg_w4, 275.0) / 25.0 + 0.001) / 10.0)
 #define bnvg_thermal     int(fmod(bnvg_w4, 25.0) + 0.5)	// style*4 + color + 1, plus 12 if fire is highlighted
 #define tube_radius float(bnvg_digit1(shader_param_7.y) / 10.0)
@@ -99,7 +104,7 @@ Texture2D s_heat;
 //   .x  floor = flip_down (1-99)        digit 1 = bloom (0-9 -> 0.0-1.0)        digits 2-3 = wear (00-99)
 //   .y  floor = color_hi (0-92)         digit 1 = tube_radius (0-9)             digits 2-3 = fogging (00-99)
 //   .z  floor = color_lo (0-99)         digit 1 = near_blur_range (1-9 meters)  digits 2-3 = raindrops (00-99)
-//   .w  floor = halo*10+imgblur (0-99)  4 digits = near_blur (0-20) * 275 + IR (0-10) * 25 + thermal (0-24)
+//   .w  floor = halo*10+imgblur (0-99)  4 digits = focus (0-35) * 275 + IR (0-10) * 25 + thermal (0-24)
 //        halo: floor(w_floor/10)/9       imgblur: (w_floor%10)/9
 //   Color: P = color_hi*100 + color_lo, r=floor(P/441)/20, g=floor(P%441/21)/20, b=(P%21)/20
 
@@ -319,9 +324,13 @@ float3 bnvg_outside(float3 image, float3 half_res_blur, float lens_d)
 
 	float is_blur  = step(mode, 0.5) * step(-0.5, mode);
 	float is_black = step(0.5, mode) * step(mode, 1.5);
-	float is_clear = step(1.5, mode);
+	float is_clear = step(1.5, mode) * step(mode, 3.5);
+	float is_dim   = step(3.5, mode);
 
-	float3 bg = is_blur * result_blur + is_black * result_black + is_clear * result_clear;
+	// Dimmed: what an eye used to the bright tube makes out around it, dark and almost without color
+	float3 result_dim = lerp(dot(result_blur, luma_conversion_coeff) * float3(0.80, 0.90, 1.05), result_blur, 0.2) * 0.30;
+
+	float3 bg = is_blur * result_blur + is_black * result_black + is_clear * result_clear + is_dim * result_dim;
 
 	// Housing: matte black ring against the tube that blends outwards into the background,
 	// with a faint reflection on the rim that holds the lens.
@@ -483,52 +492,14 @@ float3 luma_sharpen(float3 image, float2 uv, float detail = 1.0)
 			float2 offset = float2(i,j) / imgSize;
 			float s = extractLuma(s_blur_2.SampleLevel(smp_rtlinear,uv + offset,0).rrr);
 			float notCentre = min(float(i*i + j*j),1.0);
-			accumY += s * (9.0 - notCentre*10.0);
+			accumY += s * lerp(1.0 - notCentre, 9.0 - notCentre*10.0, detail);
 		}
 	}
-	accumY *= detail / 9.0;	// detail < 1: less sharpening with the same color tone
+	accumY /= 9.0;	// detail < 1: less sharpening with the same brightness and color tone
 	float gain = 0.9;
 	accumY = (accumY + yuv.x)*gain;
 	image = RGBFromYUV (float3(accumY,yuv.y,yuv.z));
 	return image;
-}
-// Blurred depth sampling
-
-float blurred_depth (float2 tc)
-{
-	float Pi = 6.28318530718;
-	float Directions = 12.0;
-	float Quality = 4.0;
-	float Size = 6;
-	float2 Radius = Size/screen_res.xy;
-
-	float center_depth = s_position.Load( int3( (tc)*screen_res.xy, 0 ), 0 ).z;
-	center_depth = (center_depth < 0.001) ? 10000.0 : center_depth;
-
-	float depth_average = 0;
-	float depth_sample;
-	float weight = 0.0;
-	float total_weight = 0.0;
-
-	for(float i=1.0; i<=Quality; i++)
-	{
-		for( float d=0.0; d<Pi; d+=Pi/Directions)
-		{
-			depth_sample = s_position.Load( int3( ((tc+float2(cos(d),sin(d))*Radius*i) * screen_res.xy), 0 ), 0 ).z;
-			depth_sample = (depth_sample < 0.001) ? 10000.0 : depth_sample;
-
-			float sigma_depth = 2.0;
-			float depth_diff = abs(depth_sample - center_depth);
-			float bilateral = exp(-(depth_diff * depth_diff) / (2.0 * sigma_depth * sigma_depth));
-			float spatial = Quality - pow((i - 1), 0.5);
-			weight = bilateral * spatial;
-
-			depth_average += depth_sample * weight;
-			total_weight += weight;
-		}
-	}
-	depth_average /= total_weight;
-	return depth_average;
 }
 ////////////////////////////////////////////////////////////////////
 //////// GLITCH EFFECT /////////////////
@@ -782,6 +753,99 @@ float3 bnvg_ray(float2 px)
 	return float3(px * pos_decompression_params.zw - pos_decompression_params.xy, 1.0);
 }
 
+// 3D SCOPE LENS (3DSS)
+// 3DSS draws the lens after the G-buffer, with a magnified copy of the frame. How much it magnifies
+// depends on each scope and on the HUD FOV, which this pass does not get, so under the lens the G-buffer
+// and the heat map do not match the image: thermal and the blur of what is near stay off there, and the infrared
+// light is applied evenly. Thermal scopes read the heat themselves, already aligned.
+#ifdef BNVG_SCOPE_LENS
+uniform float4 m_hud_params;		// x = aim progress (0..1)
+uniform float4 s3ds_param_1;		// 3DSS console values: x = reticle size (0 without a 3D scope)
+uniform float4 s3ds_param_3;		// x = image type (2 or more = thermal)
+uniform float4 bus_s3ds_ready;		// 3DSS 5.06+ on an exe with the shader bus: 1 while it sends its values there (the console ones stay 0)
+uniform float4 bus_s3ds_optics;		// the bus lane of s3ds_param_1
+uniform float4 bus_s3ds_image;		// the bus lane of s3ds_param_3
+uniform float4 bus_s3ds_palette;	// x = 2 while a thermal sight is switched off
+#define BNVG_S3DS_BUS (bus_s3ds_ready.x > 0.5)
+uniform float4 ogse_c_screen;		// x = current camera FOV (degrees)
+uniform float4 shader_scope_params;	// w < -1.5: true PiP scope (second camera, the main one may not zoom)
+
+// Only magnifying scopes close the camera this much. Reflex and holographic sights barely zoom, and
+// under their glass the G-buffer matches the image
+#define BNVG_SCOPE_MAX_FOV 50.0
+
+// The player's own body, weapon and scope (HUD) are less than 1 m away
+bool bnvg_is_hud(float2 tc)
+{
+	float2 px = floor(saturate(tc) * (screen_res.xy - 1.0)) + 0.5;
+	float z = s_position.Load(int3(px, 0), 0).z;
+	return z > 0.001 && z * length(bnvg_ray(px)) < 1.0;
+}
+
+// A scope lens is closed all around by the scope body. Iron sights with the zoom key (GAMMA lets
+// you zoom while aiming without a scope) also bring the camera under BNVG_SCOPE_MAX_FOV, but there the
+// world is open above and to the sides of the sights: without this, the lens test below came true in
+// patches around the center (above all after recoil moved the front sight) and those patches got the
+// flat scope light and lost the thermal, which looked like a burnt image with dark blotches.
+// The same for every pixel, so the GPU reads the same few texels everywhere.
+bool bnvg_scope_enclosed()
+{
+	float aspect = screen_res.x / screen_res.y;
+	const float stride = 0.012;
+	const float2 dirs[4] = { float2(0.0, -1.0), float2(0.0, 1.0), float2(-1.0, 0.0), float2(1.0, 0.0) };
+	[unroll] for (int k = 0; k < 4; k++)
+	{
+		float2 to_tc = dirs[k] / float2(aspect, 1.0);
+		bool closed = false;
+		[loop] for (float t = stride; t < 0.45; t += stride)
+		{
+			if (bnvg_is_hud(0.5 + to_tc * t)) { closed = true; break; }
+		}
+		if (!closed) return false;
+	}
+	return true;
+}
+
+// True inside the lens of an aimed 3D scope. Under the lens the G-buffer shows the world, framed by the
+// scope body: the path from the screen center to the pixel crosses no HUD, and HUD closes it further out
+bool bnvg_in_scope_lens(float2 tc)
+{
+	float reticle_size = BNVG_S3DS_BUS ? bus_s3ds_optics.x : s3ds_param_1.x;
+	if (m_hud_params.x < 0.05 || reticle_size <= 0.0) return false;
+	if (ogse_c_screen.x > BNVG_SCOPE_MAX_FOV && shader_scope_params.w > -1.5) return false;
+	if (!bnvg_scope_enclosed()) return false;
+	float aspect = screen_res.x / screen_res.y;
+	float2 d = (tc - 0.5) * float2(aspect, 1.0);	// in screen heights
+	float r = length(d);
+	if (r > 0.32) return false;
+	float2 dir = (r > 0.0001) ? d / r : float2(0.0, 1.0);
+	float2 to_tc = dir / float2(aspect, 1.0);
+	const float stride = 0.012;	// about 17 px at 1440p, thinner than the scope ring
+
+	[loop] for (float t = 0.0; t < r; t += stride)
+	{
+		if (bnvg_is_hud(0.5 + to_tc * t)) return false;
+	}
+	if (bnvg_is_hud(tc)) return false;
+	// Same points along the ray for every pixel, or thin frames would be missed in rings
+	[loop] for (float t2 = (floor(r / stride) + 1.0) * stride; t2 < 0.40; t2 += stride)
+	{
+		if (bnvg_is_hud(0.5 + to_tc * t2)) return true;
+	}
+	return false;
+}
+
+// The scope shows its own thermal image
+bool bnvg_thermal_scope()
+{
+	if (BNVG_S3DS_BUS && bus_s3ds_palette.x > 1.5) return false;
+	return floor(BNVG_S3DS_BUS ? bus_s3ds_image.x : s3ds_param_3.x) >= 2.0;
+}
+#else
+bool bnvg_in_scope_lens(float2 tc) { return false; }
+bool bnvg_thermal_scope() { return false; }
+#endif
+
 // THERMAL FUSION
 // x = bodies, y = fire. Fire is written by bnvg_fire.h. g = pixel position, only if there is a body
 float2 bnvg_heat(float2 px, out float4 g)
@@ -803,6 +867,41 @@ float3 bnvg_iron(float t)
 	return lerp(c, float3(1.00, 0.97, 0.78), smoothstep(0.82, 1.00, t));
 }
 
+// UNEVEN COOLING (idea from IVAS Specter / ARVisor): a dead body does not cool evenly. Thin parts
+// (arms, legs, head) lose heat first and the torso keeps it longest, in patches fixed to the body.
+// The engine only gives one value per body, from 1 (alive) down to 0 over heat_vision_cooldown_time,
+// so it is reshaped as heat^rate: the rate is higher where there is little body around the point and
+// varies with a noise anchored to the world (it does not crawl or flicker). 1 and 0 stay exact, so
+// the living are untouched and no body ends up colder or warmer than the engine says at the ends.
+float bnvg_cool_hash(float3 p)
+{
+	p = frac(p * 0.1031);
+	p += dot(p, p.yzx + 33.33);
+	return frac((p.x + p.y) * p.z);
+}
+
+float bnvg_cool_noise(float3 p)
+{
+	float3 i = floor(p);
+	float3 f = frac(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = lerp(bnvg_cool_hash(i), bnvg_cool_hash(i + float3(1, 0, 0)), f.x);
+	float b = lerp(bnvg_cool_hash(i + float3(0, 1, 0)), bnvg_cool_hash(i + float3(1, 1, 0)), f.x);
+	float c = lerp(bnvg_cool_hash(i + float3(0, 0, 1)), bnvg_cool_hash(i + float3(1, 0, 1)), f.x);
+	float d = lerp(bnvg_cool_hash(i + float3(0, 1, 1)), bnvg_cool_hash(i + float3(1, 1, 1)), f.x);
+	return lerp(lerp(a, b, f.y), lerp(c, d, f.y), f.z);
+}
+
+// heat = engine value of the body, P = view space position on it, bulk = 0 thin .. 1 thick
+float bnvg_uneven_cooling(float heat, float3 P, float bulk)
+{
+	if (heat <= 0.0 || heat >= 0.999) return heat;
+	float3 W = mul(m_inv_V, float4(P, 1.0));
+	float patch = bnvg_cool_noise(W * 4.0);		// patches of about 25 cm
+	float rate = lerp(2.9, 1.15, bulk) + (patch - 0.5) * 0.55;
+	return pow(heat, clamp(rate, 1.0, 3.2));
+}
+
 // x = outline, y = body, z = temperature, w = fire
 float4 bnvg_thermal_mask(float2 tc)
 {
@@ -815,13 +914,29 @@ float4 bnvg_thermal_mask(float2 tc)
 	float sum = c.x, fire = c.y;
 	float depth = g.z;
 	float3 n = gbuf_unpack_normal(g.xy) * c.x;
+	// Hottest sample: the point of the body this pixel belongs to (or borders), for the cooling
+	float hot = c.x;
+	float3 hot_P = g.z * bnvg_ray(px);
+	// Depth seams inside the body: an arm in front of the torso has the same heat, so the heat
+	// outline cannot see it. Only on the body, and only for real steps in depth, not cloth folds.
+	float seam = 0.0;
 
 	[unroll] for (int i = 0; i < 8; i++)
 	{
 		float a = 0.7853982 * i;
 		float2 dir = float2(cos(a), sin(a)) * unit;
-		float2 h1 = bnvg_heat(px + dir * 1.3, gi);
+		float2 p1 = px + dir * 1.3;
+		float2 h1 = bnvg_heat(p1, gi);
 		depth = max(depth, gi.z);
+		[branch] if (h1.x > 0.0)
+		{
+			[branch] if (c.x > 0.0)
+			{
+				float rel = abs(gi.z - g.z) / max(min(gi.z, g.z), 0.5);
+				seam = max(seam, smoothstep(0.035, 0.13, rel));
+			}
+			[branch] if (h1.x > hot) { hot = h1.x; hot_P = gi.z * bnvg_ray(p1); }
+		}
 		float2 h2 = bnvg_heat(px + dir * 2.9, gi);
 		n += gbuf_unpack_normal(gi.xy) * h2.x;
 		lo = min(lo, h1.x); hi = max(hi, h1.x);
@@ -831,7 +946,9 @@ float4 bnvg_thermal_mask(float2 tc)
 	}
 	float edge = max(hi - lo, (hi2 - lo2) * 0.55);
 
-	// Body volume, smoothed so clothing wrinkles do not show: larger radius the closer it is
+	// Body volume, smoothed so clothing wrinkles do not show: larger radius the closer it is.
+	// The same samples measure how much of that body surrounds the point (bulk, for the cooling)
+	float cover = 0.0;
 	[branch] if (sum > 0.01)
 	{
 		float rad = unit * clamp(50.0 / max(depth, 1.0), 3.0, 14.0);
@@ -840,13 +957,100 @@ float4 bnvg_thermal_mask(float2 tc)
 			float a = 2.3999632 * j;	// spiral, spreads the samples over the whole circle
 			float2 h3 = bnvg_heat(px + float2(cos(a), sin(a)) * rad * sqrt((j + 0.5) / 12.0), gi);
 			n += gbuf_unpack_normal(gi.xy) * h3.x;
+			// same body: close in depth and same engine heat (bodies that died at other times differ)
+			cover += step(0.001, h3.x) * (1.0 - smoothstep(0.12, 0.35, abs(gi.z - hot_P.z)))
+				* (1.0 - smoothstep(0.08, 0.25, abs(h3.x - hot)));
 		}
 	}
+	// Far away the radius stops growing with the body, so the bulk is not reliable: cool evenly there
+	float bulk = lerp(smoothstep(0.20, 0.85, cover / 12.0), 0.5, smoothstep(15.0, 30.0, hot_P.z));
+	float cooled = bnvg_uneven_cooling(hot, hot_P, bulk);
+	float cool_k = hot > 0.0 ? saturate(cooled / hot) : 1.0;
+
+	// Seams: softer than the silhouette, fade with the cooling and with distance (too thin to read)
+	edge = max(edge * cool_k, seam * 0.5 * saturate(c.x * cool_k) * (1.0 - smoothstep(22.0, 75.0, g.z)));
+
 	// Relative to the line of sight at this point: otherwise everything towards the sides would look cold
 	float facing = saturate(-dot(n, normalize(bnvg_ray(px))) / max(length(n), 0.0001));
-	float body = sum / 9.0;
-	float temp = saturate(hi) * lerp(0.25, 0.95, facing * facing);
+	float body = sum / 9.0 * cool_k;
+	float temp = saturate(cooled) * lerp(0.25, 0.95, facing * facing);
 	return float4(saturate(edge * 1.4), saturate(body * 2.0), temp, saturate(fire / 17.0));
+}
+
+// FOCUS
+// Each point is blurred by how far it is from the focus distance, like the focus ring of a real tube.
+// Focused far (normal use): what is near is blurred. Focused near: what is far is blurred.
+// Largest blur, in screen heights. Smaller on what is near: the sights must still be usable
+#define BNVG_FOCUS_RADIUS float(bnvg_focus_near ? 0.016 : 0.009)
+#define BNVG_FOCUS_TAPS   24
+
+float bnvg_scene_depth(float2 tc)
+{
+	float z = s_position.Load(int3(saturate(tc) * (screen_res.xy - 1.0) + 0.5, 0), 0).z;
+	return (z < 0.001) ? 10000.0 : z;
+}
+
+// Size of the blur at a depth, 0..1 of BNVG_FOCUS_RADIUS
+float bnvg_defocus(float depth)
+{
+	float range = max(bnvg_digit1(shader_param_7.z), 1.0);
+	return bnvg_focus_blur * (bnvg_focus_near ? smoothstep(1.2, 5.0, depth) : 1.0 - smoothstep(0.0, range, depth));
+}
+
+// IMAGE BLUR: overall softness of the tube (0 = sharp, 1 = very soft)
+float3 bnvg_image_blur(float2 tc, float3 image)
+{
+	float amount = fmod(floor(shader_param_7.w), 10.0) / 9.0;
+	[branch] if (amount > 0.0) image = lerp(image, lerp(s_blur_2.SampleLevel(smp_rtlinear, tc, 0).rgb, s_blur_4.SampleLevel(smp_rtlinear, tc, 0).rgb, amount), amount);
+	return image;
+}
+
+// Returns how much of color replaces the image. ir = infrared light (x) and surface color (y) with the same blur
+float bnvg_focus_gather(float2 tc, float depth, out float3 color, out float2 ir)
+{
+	float own = bnvg_defocus(depth);
+	float turn = bnvg_hash1(floor(tc * screen_res.xy)) * 6.2831853;
+	float3 sum = 0.0;
+	ir = 0.0;
+	float weight = 0.0, area = 0.0, widest = 0.05;	// under 0.05 (half a pixel) the blur fades out
+
+	[loop] for (int i = 0; i < BNVG_FOCUS_TAPS; i++)
+	{
+		float r = (i + 0.5) / BNVG_FOCUS_TAPS;	// even steps, so small blurs also get samples; area makes up for it
+		float s, c;
+		sincos(turn + i * 2.3999632, s, c);
+		float2 stc = tc + float2(c * screen_res.y / screen_res.x, s) * r * BNVG_FOCUS_RADIUS;
+		float d = bnvg_scene_depth(stc);
+		// What is in front spreads over this point by its own blur. What is behind only shows through the
+		// blur of this point, so a sharp weapon keeps a clean edge against a blurred background
+		float size = (d > depth * 1.05 + 0.05) ? own : bnvg_defocus(d);
+		float w = saturate((size - r) * 8.0 + 0.5) * saturate(size * 20.0) * r;
+		area += r;
+		[branch] if (w > 0.0)
+		{
+			// Not s_blur_2 alone: it already has the vignette, and the edge of the tube would darken twice
+			float3 image = s_image.SampleLevel(smp_rtlinear, stc, 0).rgb;
+			sum += bnvg_image_blur(stc, image) * w;
+			[branch] if (bnvg_ir_level > 0.05) ir += float2(bnvg_ir_light(stc), image.b) * w;
+			weight += w;
+			widest = max(widest, size);
+		}
+	}
+	color = sum / max(weight, 1e-8);
+	ir /= max(weight, 1e-8);
+	return max(saturate(own * 5.0) * step(1e-8, weight), saturate(weight / (area * widest * widest)));
+}
+
+// REFLECTION ON THE EYEPIECE RING: the housing catches the glow of the image next to it.
+// lens_grad = change of lens_d per pixel, points away from the tube
+float3 bnvg_ring_reflection(float2 tc, float lens_d, float2 lens_grad)
+{
+	float t = (lens_d - 1.0) / BNVG_BEZEL_WIDTH;
+	float2 in_tc = tc - lens_grad / max(dot(lens_grad, lens_grad), 1e-10) * ((lens_d - 1.0) * 2.5 + 0.12) / screen_res.xy;
+	float2 glow = s_blur_8.SampleLevel(smp_rtlinear, in_tc, 0).rg;
+	float luma = saturate(glow.r * 0.75 + glow.g);	// the blur buffers already have the vignette
+	float shape = 0.90 * exp(-((t - 0.12) * (t - 0.12)) / 0.0025) + 0.30 * saturate(1.0 - t / 0.55);
+	return unpack_nvg_color() * luma * shape;
 }
 
 // Main NVG processing
@@ -875,53 +1079,58 @@ float4 nvg_process(p_screen I, NVGParams params)
 	float3 image = s_image.SampleLevel(smp_rtlinear, lens_tc, 0).xyz;
 	float ir_albedo = image.b;	// surface color (combine_1.ps stores it in B)
 	float3 half_res_blur = s_blur_2.SampleLevel(smp_rtlinear, lens_tc, 0).rgb;
-	float3 quarter_res_blur = s_blur_4.SampleLevel(smp_rtlinear, lens_tc, 0).rgb;
 	float3 eighth_res_blur = s_blur_8.SampleLevel(smp_rtlinear, lens_tc, 0).rgb;
 
 	// Unpack MCM-driven params from shader_param_7
-	// .x digit 1 = bloom(0..9), .w floor = halo*10+imgblur(0..99), .w frac = near_blur(00..99)
+	// .x digit 1 = bloom(0..9), .w floor = halo*10+imgblur(0..99), .w frac = focus, IR and thermal (see bnvg_w4)
 	float lua_bloom_strength = bnvg_digit1(shader_param_7.x) / 9.0;
 	float packed_w = floor(shader_param_7.w);
 	float lua_halo_intensity = floor(packed_w / 10.0) / 9.0;
-	float lua_image_blur = fmod(packed_w, 10.0) / 9.0;
 
 	// Smoothed tube edge (it used to be a hard, jagged cut)
 	float lens_aa = 5.0 / screen_res.y;
 	float lens_mask = 1.0 - smoothstep(1.0 - lens_aa, 1.0, lens_d);
+	float2 lens_grad = float2(ddx(lens_d), ddy(lens_d));	// outside the branch: gradients are not allowed in it
 	float3 outside_color = bnvg_outside(image, half_res_blur, lens_d);
+	[branch] if (lens_d > 1.0 - lens_aa && lens_d < 1.0 + BNVG_BEZEL_WIDTH)
+		outside_color += bnvg_ring_reflection(I.tc0, lens_d, lens_grad);
 
 	if (lens_mask > 0.0)
 	{
 		float is_pano = step(abs(lua_param_nvg_num_tubes - 4.0), 0.02);
 		float2 pano_side = bnvg_pano_side(corrected_texturecoords) * is_pano;
 
-		// Eyepiece optics: the edge of the field of view looks slightly blurred.
-		// Only .rg: in s_blur_2 the B channel is depth (see pp_blur.ps), not image, and it would brighten the edge.
-		float edge_soft = smoothstep(BNVG_EDGE_SOFT, 1.0, lens_d);
-		image.rg = lerp(image.rg, half_res_blur.rg, edge_soft * 0.85);
 		// GPNVG-18: the side tubes are peripheral vision, slightly softer
 		image.rg = lerp(image.rg, half_res_blur.rg, pano_side.x * 0.35);
 
-		float4 jitter = float4(
-			frac(sin(dot(I.tc0, float2(12.0, 78.0) + (timers.x) )) * 12345.0),
-							   frac(sin(dot(I.tc0-fmod(I.tc0,float2(3.0,3.0)/screen_res.xy), float2(12.0, 78.0) + (timers.x) )) * 22738.0),
-							   frac(sin(dot(I.tc0-fmod(I.tc0,float2(3.0,3.0)/screen_res.xy), float2(12.0, 78.0) + (timers.x) )) * 78372.0),
-							   frac(sin(dot(I.tc0, float2(12.0, 78.0) + (timers.x) )) * 37857.0));
+		// Scintillation noise, in blocks of 3 pixels
+		float sparkle = frac(sin(dot(I.tc0-fmod(I.tc0,float2(3.0,3.0)/screen_res.xy), float2(12.0, 78.0) + (timers.x) )) * 78372.0);
 
-		float depth = blurred_depth(I.tc0);
+		// Film grain: fine and coarse specks, different every frame
+		float2 grain_px = I.tc0 * screen_res.xy;
+		float grain_seed = frac(timers.x * 7.13) * 977.0;
+		float grain = lerp(bnvg_hash1(floor(grain_px) + grain_seed), bnvg_hash1(floor(grain_px / 2.5) + grain_seed * 1.37), 0.45);
 
-		// IMAGE BLUR — overall softness (0=sharp, 1=very soft)
-		float img_blur = saturate(lua_image_blur);
-		float3 blur_target = lerp(half_res_blur, quarter_res_blur, img_blur);
-		image = lerp(image, blur_target, img_blur);
+		// Inside a 3D scope lens the G-buffer does not match the image (see 3D SCOPE LENS)
+		bool in_scope = false;
+		[branch] if (bnvg_ir_level > 0.05 || bnvg_thermal > 0 || bnvg_focus_blur > 0.0) in_scope = bnvg_in_scope_lens(I.tc0);
+		float depth = in_scope ? 10000.0 : bnvg_scene_depth(lens_tc);
 
-		// NEAR BLUR — additional depth-based blur for close objects (stacks on image blur)
-		float lua_near_blur_strength = bnvg_near_blur;
-		float lua_near_blur_range = max(bnvg_digit1(shader_param_7.z), 1.0);
-		float near_factor = 1.0f - smoothstep(0, lua_near_blur_range, depth);
-		float blur_mix = saturate(near_factor * lua_near_blur_strength);
-		float3 near_blur_source = lerp(half_res_blur, quarter_res_blur, saturate(img_blur + 0.5));
-		image = lerp(image, near_blur_source, blur_mix);
+		image = bnvg_image_blur(lens_tc, image);
+
+		// FOCUS: what is out of focus (stacks on image blur)
+		float3 focus_rgb = image;
+		float2 focus_ir = 0.0;
+		float focus_mix = 0.0;
+		[branch] if (bnvg_focus_blur > 0.0 && (bnvg_focus_near || !in_scope)) focus_mix = bnvg_focus_gather(lens_tc, depth, focus_rgb, focus_ir);
+		image = lerp(image, focus_rgb, focus_mix);
+
+		// Eyepiece optics: the edge of the field of view looks slightly blurred.
+		// Only .rg: in s_blur_2 the B channel is depth (see pp_blur.ps), not image, and it would brighten the edge.
+		// What is out of focus is already softer than that: there, only the vignette that s_blur_2 carries twice.
+		float vignette = calc_vignette(lua_param_nvg_num_tubes, I.tc0, floor(shader_param_8.z) / 100.0);
+		float edge_soft = smoothstep(BNVG_EDGE_SOFT, 1.0, lens_d);
+		image.rg = lerp(image.rg, lerp(half_res_blur.rg, image.rg * vignette * vignette, bnvg_defocus(depth)), edge_soft * 0.85);
 
 		// FOGGING and DROPS: they blur the image (drops wipe the fogging off as they pass)
 		float fog_m = 0.0;
@@ -941,7 +1150,9 @@ float4 nvg_process(p_screen I, NVGParams params)
 		// INFRARED ILLUMINATOR
 		if (bnvg_ir_level > 0.05)
 		{
-			float ir = bnvg_ir_light(lens_tc) * bnvg_ir_level;
+			// In a scope lens: even light, about what reaches a target at 20-30 m. Not on a thermal display
+			float ir = (in_scope ? (bnvg_thermal_scope() ? 0.0 : 0.35) : lerp(bnvg_ir_light(lens_tc), focus_ir.x, focus_mix)) * bnvg_ir_level;
+			ir_albedo = lerp(ir_albedo, focus_ir.y, focus_mix);
 			// Square root: at night colors arrive very dark, and in infrared everything reflects more alike.
 			// The exponential keeps close things from blowing out to white.
 			// The stored color is already multiplied by the gain: partly compensate for it, or maximum gain would blow everything out.
@@ -951,7 +1162,7 @@ float4 nvg_process(p_screen I, NVGParams params)
 			float ir_ceil = 0.85 - (round(frac(shader_param_8.y) * 10.0) + 1.0) / 20.0;
 			float ir_base = (image.r * 3.0 + image.b) / 4.0 + image.g;
 			float ir_room = saturate(1.0 - ir_base / max(ir_ceil, 0.2));
-			image.r += 0.95 * lit * ir_room * (1.0 - 0.8 * blur_mix) * (1.0 - 0.5 * max(fog_m, water));
+			image.r += 0.95 * lit * ir_room * (1.0 - (bnvg_focus_near ? 0.0 : 0.8) * bnvg_defocus(depth)) * (1.0 - 0.5 * max(fog_m, water));	// bnvg_defocus and not focus_mix, which jumps to 1 and would draw a line on the ground
 		}
 
 		// GAMMA ADJUST
@@ -970,19 +1181,21 @@ float4 nvg_process(p_screen I, NVGParams params)
 		image = lerp(image, glitchEffect(image, I.tc0, lua_param_glitch_power), 0.9 * step(0.001, lua_param_glitch_power));
 
 		// CRT
-		image = lerp(image, make_crt_ified(half_res_blur, I.tc0), params.crt_factor);
+		image = lerp(image, make_crt_ified(float3(lerp(half_res_blur.rg, focus_rgb.rg, focus_mix), half_res_blur.b), I.tc0), params.crt_factor);
 
 		// NOISE
 		float lua_param_nvg_gain_current = floor(shader_param_8.y) / 10.0f;
-		image.r += jitter.y * (params.noise_factor * pow(lua_param_nvg_gain_current, 0.5));
+		// Like the shot noise of a real tube: strong in the dark, weak where there is light. Same average as before
+		float shot = lerp(2.2, 0.5, saturate((image.r + image.g) * 1.5));
+		image.r += (0.5 + (grain - 0.5) * shot) * (params.noise_factor * pow(lua_param_nvg_gain_current, 0.5));
 
 		// WEAR: grain that increases with use
-		image.r += (jitter.y - 0.35) * lens_wear * 0.075 * sqrt(max(lua_param_nvg_gain_current, 0.1));
+		image.r += (0.15 + (grain - 0.5) * shot) * lens_wear * 0.075 * sqrt(max(lua_param_nvg_gain_current, 0.1));
 		image.r = max(image.r, 0.0);
 
 		// SCINTILLATION
 		float scint_threshold = params.scintillation - (1.0 - params.scintillation) * (lua_param_nvg_gain_current - 1.0f);
-		image.r = max(image.r, step(scint_threshold, jitter.z));
+		image.r = max(image.r, step(scint_threshold, sparkle));
 
 		float washout_thresh = (round(frac(shader_param_8.y) * 10.0) + 1.0) / 20.0; // 0.05-0.50
 		float threshold = 1.0 - (washout_thresh);
@@ -1033,14 +1246,14 @@ float4 nvg_process(p_screen I, NVGParams params)
 
 		if (params.sharpen_factor > 0.001)
 		{
-			// no sharpening where there is fogging or water: it would bring back the detail they just blurred
-			float3 sharpened = luma_sharpen(image, lens_tc, 1.0 - max(fog_m, water));
+			// no sharpening where there is fogging, water or blur: it would bring back the detail they just removed
+			float3 sharpened = luma_sharpen(image, lens_tc, 1.0 - max(max(fog_m, water), focus_mix));
 			image = lerp(image, sharpened, saturate(params.sharpen_factor));
 		}
 
 		// THERMAL FUSION (in every tube)
 		// 1-4 outline, 5-8 fill, 9-12 both; within each group: orange, white, red, thermal camera
-		if (bnvg_thermal > 0)
+		if (bnvg_thermal > 0 && !in_scope)
 		{
 			float4 th = bnvg_thermal_mask(lens_tc);
 			uint th_code = uint(bnvg_thermal - 1) % 12u;
@@ -1085,8 +1298,6 @@ float4 nvg_process(p_screen I, NVGParams params)
 		image.rgb *= 1.0 - 0.45 * pano_side.y;
 
 		// VIGNETTE
-		float lua_param_vignette_current = floor(shader_param_8.z) / 100.0f;
-		float vignette = calc_vignette(lua_param_nvg_num_tubes, I.tc0, lua_param_vignette_current);
 		image = saturate(image * vignette);
 
 		// Last ring of the field: the edge of the lens darkens slightly before the cut

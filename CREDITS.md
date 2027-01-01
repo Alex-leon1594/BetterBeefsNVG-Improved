@@ -20,11 +20,18 @@ As listed in the header of `night_vision.h`, which is kept in this repository:
 
 The header allows distributing and adapting it with credit.
 
+## Ideas
+
+Written from scratch for this mod, without using their code:
+
+- **Trohm**, *NextGenNVG*: focus key, distance-based blur, grain, reflection on the eyepiece ring and dimmed surroundings.
+- ***IVAS Specter / ARVisor***: uneven cooling of corpses and outlines inside the body.
+
 ## Files taken from other mods
 
 | Files | Source |
 |---|---|
-| `deffer_base_hud_{bump,flat,aref_bump,aref_flat}.ps` | Screen Space Shaders 23 by **Ascii1457** |
+| `deffer_base_hud_{bump,flat,aref_bump,aref_flat}.ps` | Screen Space Shaders 23 by **Ascii1457** (same files in 24) |
 | `combine_2_naa.ps`, `pp_blur.ps`, `depth_of_field.ps` | Beef's NVG and Screen Space Shaders, adapted |
 | `cfrw_flame.ps` | Campfire Visual Rework v1.9 by **Watso** |
 | `particle.ps`, `particle_hard.ps` | Anomaly base shaders, adapted |

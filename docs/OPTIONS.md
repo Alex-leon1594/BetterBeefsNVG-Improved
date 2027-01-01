@@ -20,13 +20,16 @@ All options are in MCM, under **Beef's NVG**. The most useful ones are also in t
 | Image Blur (Gen 1 / 2 / 3) | 0 – 1 | 0.5 / 0.0 / 0.0 |
 | Near Blur Amount (Gen 1 / 2 / 3) | 0 – 1 | 1.0 / 0.8 / 0.8 |
 | Near Blur Range (Gen 1 / 2 / 3) | 1 – 9 m | 8 / 2 / 2 |
+| Focus key | any | `Alt + X` |
+
+**Focus:** Near Blur Amount also sets how strongly distant objects are blurred when focused near. With 0, the focus key has no effect. Turning the goggles on always starts focused far. If the focus key is set to the same combination as infrared or thermal, those win.
 
 ## Tubes and color
 
 | Option | Values | Default (Gen 1 / 2 / 3) |
 |---|---|---|
 | Tube Setup | single (center, left or right), dual, quad, quad classic | single / dual / quad |
-| Overlay Background | blurred, black, none | none / blurred / black |
+| Overlay Background | blurred, black, dimmed, none | none / blurred / black |
 | Color Preset | 9 presets, or custom RGB | Pure Green / Muted Teal / Pale Cyan |
 
 ## Use

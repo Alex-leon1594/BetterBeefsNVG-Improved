@@ -31,6 +31,10 @@ local nvg_near_blur_gen2 = 0.80
 local nvg_near_blur_gen3 = 0.80
 local nvg_near_blur_current = 0.80
 
+-- Focus: far in normal use, near while the focus key has it switched
+local focus_near = false
+local focus_pos = 1		-- 1 = focused far, -1 = focused near; slides between both when it changes
+
 -- Near blur range per generation (meters)
 local nvg_near_blur_range_gen1 = 2
 local nvg_near_blur_range_gen2 = 2
@@ -327,7 +331,8 @@ function pack_nvg_data_2()
 	--   .x  floor = flip_down (1..99)          frac = bloom (0..9) + wear (00..99)
 	--   .y  floor = color_hi (0..92)           frac = tube_radius (0..9) + fogging (00..99)
 	--   .z  floor = color_lo (0..99)           frac = near_blur_range (1..9) + raindrops (00..99)
-	--   .w  floor = halo*10+imgblur (0..99)    frac = near_blur (0..20) * 275 + IR (0..10) * 25 + thermal (0..24)
+	--   .w  floor = halo*10+imgblur (0..99)    frac = focus (0..35) * 275 + IR (0..10) * 25 + thermal (0..24)
+	--       focus: 0..20 = focused far, blur of what is near; 21..35 = focused near, blur of what is far
 
 	-- X: flip_down clamped to 99, bloom quantized 0..9
 	local x_floor = math.min(math.floor(flip_down), 99)
@@ -349,11 +354,13 @@ function pack_nvg_data_2()
 	local z_floor = color_lo
 	local z_frac  = math.floor(nvg_near_blur_range_current)
 
-	-- W: halo(0..9)*10 + image_blur(0..9) in floor (max 99), near_blur (0.05 steps) in frac
+	-- W: halo(0..9)*10 + image_blur(0..9) in floor (max 99), focus in frac
 	local halo_q = math.floor(math.min(nvg_halo_current, 1.0) * 9 + 0.5)
 	local ib_q   = math.floor(math.min(nvg_image_blur_current, 1.0) * 9 + 0.5)
 	local w_floor = halo_q * 10 + ib_q
-	local nb_q   = math.floor(math.min(nvg_near_blur_current, 1.0) * 20 + 0.5)
+	local blur   = math.min(nvg_near_blur_current, 1.0) * focus_pos
+	local far_q  = math.floor(-blur * 15 + 0.5)
+	local focus_q = far_q > 0 and 20 + far_q or math.max(0, math.floor(blur * 20 + 0.5))
 
 	-- Lens state, 0..99 each
 	local l_rain, l_fog, l_wear = 0, 0, 0
@@ -368,7 +375,7 @@ function pack_nvg_data_2()
 	end
 
 	return string.format("(%d.%d%02d,%d.%d%02d,%d.%d%02d,%d.%04d)",
-		x_floor, x_frac, l_wear, y_floor, y_frac, l_fog, z_floor, z_frac, l_rain, w_floor, nb_q * 275 + ir * 25 + th)
+		x_floor, x_frac, l_wear, y_floor, y_frac, l_fog, z_floor, z_frac, l_rain, w_floor, focus_q * 275 + ir * 25 + th)
 end
 
 -- Last values sent: avoids repeating identical console commands every frame
@@ -482,6 +489,20 @@ local function reset_dazzle()
 	dazzle_level = 0
 	applied_dazzle = 0
 	last_upd_tg = nil
+end
+
+-- Focus key: switches between far and near
+function toggle_focus()
+	focus_near = not focus_near
+	play_ui_sound("interface\\inv_nvg")
+end
+
+-- Every frame: turns the focus ring, about 0.3 s from one end to the other. Returns true while it moves
+local function update_focus(dt)
+	local target = focus_near and -1 or 1
+	if focus_pos == target then return false end
+	focus_pos = math.max(-1, math.min(1, focus_pos + target * dt * 7))
+	return true
 end
 
 -- Every frame: the flash fades little by little. dt in seconds.
@@ -615,6 +636,7 @@ item_device.set_nightvision = function (section, state)
 			battery_glitch = 0
 			update_battery_fx()
 			reset_dazzle()
+			focus_near, focus_pos = false, 1
 			if z_beefs_nvgs_lens and z_beefs_nvgs_lens.on_nvg_enabled then z_beefs_nvgs_lens.on_nvg_enabled() end
 			update_nvgs()
 			utils_obj.play_sound("interface\\inv_nv_start")
@@ -1020,6 +1042,7 @@ function actor_on_update()
 	if item_device.nv_state and (not shutdown_fade_active) and update_dazzle(dt) then
 		changed = true
 	end
+	if update_focus(dt) then changed = true end
 	if changed then update_nvgs() end
 
 	if tg < tmr then return end

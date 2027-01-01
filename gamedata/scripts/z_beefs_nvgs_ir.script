@@ -1,5 +1,5 @@
 -----------------------------------------------------------------------------
---		BetterBeefsNVG - infrared illuminator and thermal fusion
+--		BetterBeefsNVG - infrared illuminator, thermal fusion and focus key
 --
 --		Toggled with a key while the NVG is on.
 --		z_beefs_nvgs reads get_packed() when sending the parameters to the shader.
@@ -8,6 +8,7 @@
 -- MCM options
 local ir_key, ir_mod = DIK_keys.DIK_X, 0		-- 0 = no extra key, 1 = Shift, 2 = Ctrl, 3 = Alt
 local th_key, th_mod = DIK_keys.DIK_X, 1
+local focus_key, focus_mod = DIK_keys.DIK_X, 3
 local ir_strength = 0.7
 local th_min_gen = 3							-- lowest generation with a thermal channel (4 = none)
 local th_style, th_color = 0, 0					-- 0 outline, 1 fill, 2 both / 0 orange, 1 white, 2 red, 3 thermal camera
@@ -110,19 +111,23 @@ end
 local function pressed(key, bind_key, mod)
 	if key ~= bind_key then return false end
 	-- With no extra key set, none is checked: the player may be crouching (Ctrl) or sprinting
-	return mod == 0 or not (ui_mcm and ui_mcm.get_mod_key) or ui_mcm.get_mod_key(mod)
+	return mod == 0 or (ui_mcm and ui_mcm.get_mod_key and ui_mcm.get_mod_key(mod))
 end
 
 function on_key_press(key)
-	if key ~= ir_key and key ~= th_key then return end
+	if key ~= ir_key and key ~= th_key and key ~= focus_key then return end
 	if not nvg_on() or device():is_paused() or not actor_menu.is_hud_free() then return end
 	local ir, th = pressed(key, ir_key, ir_mod), pressed(key, th_key, th_mod)
-	if not (ir or th) then return end
+	local focus = pressed(key, focus_key, focus_mod)
+	if not (ir or th or focus) then return end
 	local tg = time_global()
 	if tg < last_toggle_tg + 150 then return end
 	last_toggle_tg = tg
-	-- Same key for both: the combination that needs an extra key wins
-	if th and (not ir or th_mod ~= 0) and not (ir and ir_mod ~= 0 and th_mod == 0) then
+	-- Same key for several: the combination that needs an extra key wins
+	-- (with the same combination, focus gives way: its default must not take over a key chosen before it existed)
+	if focus and not (ir and ir_mod == focus_mod) and not (th and th_mod == focus_mod) and (focus_mod ~= 0 or not (ir or th)) then
+		z_beefs_nvgs.toggle_focus()
+	elseif th and (not ir or th_mod ~= 0) and not (ir and ir_mod ~= 0 and th_mod == 0) then
 		toggle_thermal()
 	else
 		toggle_ir()
@@ -174,6 +179,8 @@ function on_option_change()
 	ir_mod = cfg("nvg_ir_mod_mcm", 0)
 	th_key = cfg("nvg_thermal_key_mcm", DIK_keys.DIK_X)
 	th_mod = cfg("nvg_thermal_mod_mcm", 1)
+	focus_key = cfg("nvg_focus_key_mcm", DIK_keys.DIK_X)
+	focus_mod = cfg("nvg_focus_mod_mcm", 3)
 	ir_strength = cfg("nvg_ir_strength_mcm", 0.7)
 	th_min_gen = cfg("nvg_thermal_gen_mcm", 3)
 	th_style = math.max(0, math.min(2, math.floor(cfg("nvg_thermal_style_mcm", 0) + 0.5)))

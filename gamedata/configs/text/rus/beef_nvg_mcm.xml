@@ -140,6 +140,9 @@
 	<string id="ui_mcm_lst_black_background">
 		<text>Чёрное наложение</text>
 	</string>
+	<string id="ui_mcm_lst_dimmed_background">
+		<text>Затемнённый фон</text>
+	</string>
 	<string id="ui_mcm_lst_image_overlay">
 		<text>(Не реализовано) Наложение изображения</text>
 	</string>
@@ -289,6 +292,15 @@
 	</string>
 	<string id="ui_mcm_beef_nvg_nvg_gen3_near_blur_range_mcm_desc">
 		<text>На каком расстоянии действует размытие. 1 = только близкие объекты, 9 = далеко. По умолчанию 2.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_key_mcm">
+		<text>Клавиша фокусировки</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_key_mcm_desc">
+		<text>Переключает фокус ПНВ между дальним и ближним планом при работающем приборе. При ближнем фокусе оружие и всё, что на расстоянии вытянутой руки, видно чётко, а даль размыта. Сила размытия равна размытию вблизи для каждого поколения, поэтому при 0.0 клавиша ничего не меняет. По умолчанию: Alt + X.</text>
+	</string>
+	<string id="ui_mcm_beef_nvg_nvg_focus_mod_mcm">
+		<text>Фокусировка: доп. клавиша</text>
 	</string>
 
 	<string id="ui_mcm_beef_nvg_title_effects">
@@ -708,13 +720,16 @@
 		<text>Вокруг труб</text>
 	</string>
 	<string id="st_bnvg_ui_around_desc">
-		<text>Что видно вне труб: размытие, чёрный фон или обычный вид.</text>
+		<text>Что видно вне труб: размытие, чёрный фон, затемнение или обычный вид.</text>
 	</string>
 	<string id="st_bnvg_ui_around_blur">
 		<text>Размыто</text>
 	</string>
 	<string id="st_bnvg_ui_around_black">
 		<text>Чёрное</text>
+	</string>
+	<string id="st_bnvg_ui_around_dim">
+		<text>Затемнено</text>
 	</string>
 	<string id="st_bnvg_ui_around_clear">
 		<text>Обычный вид</text>
